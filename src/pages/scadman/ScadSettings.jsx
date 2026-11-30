@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { Check, LogOut } from "lucide-react";
+import { TYPEFACES, applyTypeface, getStoredTypeface } from "@/lib/typefaces";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import useScadProfile from "@/hooks/useScadProfile";
@@ -22,6 +23,7 @@ export default function ScadSettings() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [typeface, setTypeface] = useState(getStoredTypeface);
 
   useEffect(() => {
     if (profile && !form) setForm({ ...profile });
@@ -222,6 +224,42 @@ export default function ScadSettings() {
               />
             </button>
           </Field>
+        </div>
+      </section>
+
+      <section className="scad-panel mt-3 p-4">
+        <h2 className="scad-h3">Typeface</h2>
+        <p className="scad-body mt-1 text-[11px]">
+          Sets the interface font on every page of the site, on this device.
+        </p>
+        <div className="mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {TYPEFACES.map((face) => {
+            const active = typeface === face.id;
+            return (
+              <button
+                key={face.id}
+                type="button"
+                onClick={() => {
+                  applyTypeface(face.id);
+                  setTypeface(face.id);
+                }}
+                className="flex items-center justify-between gap-2 rounded-md border px-2.5 py-2"
+                style={{
+                  borderColor: active ? "var(--scad-accent)" : "var(--scad-line)",
+                  background: active ? "var(--scad-panel-3)" : "var(--scad-panel-2)",
+                  fontFamily: face.stack,
+                }}
+              >
+                <span
+                  className="text-[12px] font-semibold"
+                  style={{ color: active ? "var(--scad-text)" : "var(--scad-muted)" }}
+                >
+                  {face.label}
+                </span>
+                {active && <Check className="h-3.5 w-3.5" style={{ color: "var(--scad-accent)" }} />}
+              </button>
+            );
+          })}
         </div>
       </section>
 

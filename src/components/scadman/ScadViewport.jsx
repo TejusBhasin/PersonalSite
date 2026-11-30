@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Box, Crosshair, Grid3x3, Spline } from "lucide-react";
 
 // Edge overlays cost a full extra copy of the mesh, so they are only built for models small
@@ -22,29 +23,39 @@ export default function ScadViewport({ result, loading, emptyHint }) {
     if (!host) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1016);
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100000);
     camera.position.set(130, 110, 170);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setClearColor(0x000000, 0);
+    // Soft filmic roll-off keeps the highlights from clipping to flat white.
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x1a212b, 1.15));
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    // A neutral studio environment is what makes the shading read as soft material rather
+    // than a hard-lit grey solid.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+    pmrem.dispose();
+    scene.environment = envTexture;
+
+    scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x22303d, 0.75));
+    const key = new THREE.DirectionalLight(0xffffff, 1.05);
     key.position.set(140, 200, 110);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0x9fb4cc, 0.55);
+    const fill = new THREE.DirectionalLight(0x9fb4cc, 0.45);
     fill.position.set(-160, -70, -130);
     scene.add(fill);
 
-    const gridHelper = new THREE.GridHelper(400, 40, 0x2f3b4a, 0x1a222c);
+    const gridHelper = new THREE.GridHelper(400, 40, 0x39485a, 0x1e2833);
     gridHelper.material.transparent = true;
-    gridHelper.material.opacity = 0.85;
+    gridHelper.material.opacity = 0.55;
     scene.add(gridHelper);
     const axes = new THREE.AxesHelper(28);
     axes.material.transparent = true;
@@ -146,6 +157,7 @@ export default function ScadViewport({ result, loading, emptyHint }) {
       observer.disconnect();
       controls.removeEventListener("change", requestRender);
       controls.dispose();
+      envTexture.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
       ctxRef.current = null;
@@ -187,9 +199,10 @@ export default function ScadViewport({ result, loading, emptyHint }) {
     const solid = new THREE.Mesh(
       geometry,
       new THREE.MeshStandardMaterial({
-        color: 0xd9e0ea,
-        metalness: 0.16,
-        roughness: 0.55,
+        color: 0xd6dee9,
+        metalness: 0.1,
+        roughness: 0.42,
+        envMapIntensity: 1.1,
         side: THREE.DoubleSide,
         wireframe,
       })
@@ -232,7 +245,14 @@ export default function ScadViewport({ result, loading, emptyHint }) {
 
   return (
     <div className="relative h-full w-full">
-      <div ref={hostRef} className="h-full w-full" />
+      <div
+        ref={hostRef}
+        className="h-full w-full"
+        style={{
+          background:
+            "radial-gradient(120% 90% at 50% 6%, #1c2632 0%, #121821 46%, #0a0e14 100%)",
+        }}
+      />
 
       {triangles > 0 && (
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">

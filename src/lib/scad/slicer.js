@@ -10,7 +10,23 @@ let enginePromise = null;
 
 export function loadSlicerEngine() {
   if (!enginePromise) {
+    // The code editor installs an AMD `define` on the page. The engine bundle carries UMD
+    // dependencies that would register with that loader as anonymous AMD modules, which is
+    // exactly what throws "Can only have one anonymous define call per script file". Hiding
+    // `define` for the duration of the import makes those wrappers take their plain global
+    // branch instead; it is put back as soon as the module has executed.
+    const amdDefine = window.define;
+    try {
+      delete window.define;
+    } catch {
+      window.define = undefined;
+    }
+    const restoreAmd = () => {
+      if (amdDefine) window.define = amdDefine;
+    };
+
     enginePromise = import(/* @vite-ignore */ ENGINE_URL)
+      .finally(restoreAmd)
       .then((mod) => {
         const Engine = mod?.Engine || mod?.newEngine || mod?.default;
         if (typeof Engine !== "function") {

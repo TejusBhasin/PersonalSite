@@ -35,6 +35,43 @@ export default function PlayGame() {
     );
   }
 
+  // Catalogue games can't be embedded: they play on classroom6x's own site.
+  if (game.external) {
+    return (
+      <div className="h-screen bg-background text-foreground flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <p
+          className="text-[10px] font-bold tracking-[0.24em] uppercase text-foreground/40"
+          style={MONT}
+        >
+          Classroom 6x catalogue
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight" style={MONT}>
+          {game.name}
+        </h1>
+        <p className="max-w-sm text-sm text-muted-foreground leading-relaxed" style={MONT}>
+          This one plays on Classroom 6x's own site, which doesn't allow it to be embedded here.
+        </p>
+        <a
+          href={game.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-xs font-bold tracking-[0.2em] uppercase text-foreground hover:bg-muted transition-colors"
+          style={MONT}
+        >
+          Open game
+          <ExternalLink className="w-4 h-4" />
+        </a>
+        <Link
+          to="/games"
+          className="text-xs font-bold tracking-widest uppercase text-foreground/60 hover:text-foreground transition-colors"
+          style={MONT}
+        >
+          Back to Games
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="h-screen flex flex-col bg-background text-foreground overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 border-b border-border shrink-0">

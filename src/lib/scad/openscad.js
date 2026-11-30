@@ -1,97 +1,129 @@
-// Real OpenSCAD compiler in the browser — the same openscad-wasm build the official
-// openscad-playground uses (https://github.com/openscad/openscad-playground, GPL2+).
+// Real OpenSCAD compiler in the browser — the official openscad-playground build
+// (OpenSCAD 2025.03.25, manifold backend, https://files.openscad.org/playground/, GPL-2.0+),
+// served from /scad so it needs no third-party CDN and works offline once cached.
 //
-// The compiler is a single self-contained module (~14 MB, cached by the browser). It is
-// imported lazily the first time a model is compiled and run inside a worker so typing in
-// the editor never blocks. Large, intricate models are rendered with the manifold backend
-// (the playground's default), and any run that stops without producing geometry is retried
-// on a fresh compiler instance instead of failing.
+// Two things that build adds over a plain STL kernel, and what we do with them here:
+//   * it can export OFF, which carries the per-face colours color() assigned, so the preview
+//     can draw the model in the colours it was written in;
+//   * it runs a real fontconfig, so the TTFs in /scad/fonts are installed into the compiler's
+//     filesystem and text() builds actual glyph geometry.
 //
-//   compileOpenScad(source, { onStatus }) -> { ok, mesh, geoms, diagnostics, stats }
+// The compiler runs in a worker, one fresh engine instance per compile (an Emscripten module
+// is not meant to run twice), and a run that stops without geometry is retried.
 
 import { geometries } from "@jscad/modeling";
 
 export const ENGINE_ID = "openscad-wasm";
-export const ENGINE_LABEL = "OpenSCAD (WASM)";
+export const ENGINE_LABEL = "OpenSCAD 2025.03 (WASM)";
 
-const COMPILER_URL = "https://cdn.jsdelivr.net/npm/openscad-wasm@0.0.4/openscad.js";
+const MODULE_URL = "/scad/openscad.js";
+const FONT_DIR = "/scad/fonts/";
+const FONTS = [
+  "LiberationSans-Regular.ttf",
+  "LiberationSans-Bold.ttf",
+  "LiberationSans-Italic.ttf",
+  "NotoSans-Regular.ttf",
+];
 
-// How many times a run that died without geometry is retried before giving up. Heavy models
-// die more often (memory pressure, a slow kernel), so they get one more try than they used to.
-const MAX_ATTEMPTS = 4;
-// Above this triangle count the jscad solids are skipped: they double the memory for
-// nothing, since STL exports are written straight from the compiled bytes.
+// Above this triangle count the jscad solids are skipped: they double the memory for nothing,
+// since STL exports are written straight from the mesh.
 const GEOM_LIMIT = 200000;
 
-const WORKER_SOURCE = `
-let factoryPromise = null;
-let apiPromise = null;
-let logSink = [];
+// Face colour for everything color() did not paint: the same light grey the viewport uses.
+const DEFAULT_FACE = [0.839, 0.871, 0.914];
 
-function loadFactory() {
-  if (!factoryPromise) {
-    factoryPromise = import("${COMPILER_URL}").then((mod) => mod.createOpenSCAD || mod.default);
+const WORKER_SOURCE = `
+const MODULE_URL = ${JSON.stringify(MODULE_URL)};
+const FONT_DIR = ${JSON.stringify(FONT_DIR)};
+const FONTS = ${JSON.stringify(FONTS)};
+
+const FONTCONFIG = '<?xml version="1.0"?>\\n' +
+  '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\\n' +
+  '<fontconfig>\\n  <dir>/fonts</dir>\\n  <cachedir>/cache</cachedir>\\n</fontconfig>\\n';
+
+let logSink = [];
+let fontCache = null;
+
+function mkdirp(FS, path) {
+  let dir = "";
+  for (const part of path.split("/").filter(Boolean)) {
+    dir += "/" + part;
+    try { FS.mkdir(dir); } catch (e) { /* already there */ }
   }
-  return factoryPromise;
 }
 
-// One compiler instance is reused across compiles; a crashed instance is thrown away.
-function getApi() {
-  if (!apiPromise) {
-    apiPromise = loadFactory()
-      .then((createOpenSCAD) =>
-        createOpenSCAD({
-          print: (line) => logSink.push(String(line)),
-          printErr: (line) => logSink.push(String(line)),
-        })
-      )
-      .then((module_) => (module_.getInstance ? module_.getInstance() : module_))
-      .catch((error) => {
-        apiPromise = null;
-        throw error;
-      });
+async function loadFonts() {
+  if (!fontCache) {
+    const loaded = await Promise.all(FONTS.map(async (name) => {
+      try {
+        const response = await fetch(FONT_DIR + name);
+        if (!response.ok) return null;
+        return new Uint8Array(await response.arrayBuffer());
+      } catch (e) {
+        return null;
+      }
+    }));
+    fontCache = loaded;
   }
-  return apiPromise;
+  return fontCache;
+}
+
+// A fresh engine per compile: the module keeps state and must not be run twice.
+async function createEngine() {
+  const mod = await import(MODULE_URL);
+  const createOpenSCAD = mod.default || mod.createOpenSCAD;
+  const api = await createOpenSCAD({
+    noInitialRun: true,
+    locateFile: (path) => "/scad/" + path,
+    print: (line) => logSink.push(String(line)),
+    printErr: (line) => logSink.push(String(line)),
+  });
+
+  const FS = api.FS;
+  FS.chdir("/");
+  mkdirp(FS, "/fonts");
+  mkdirp(FS, "/etc/fonts");
+  mkdirp(FS, "/cache");
+  mkdirp(FS, "/locale");
+
+  const fonts = await loadFonts();
+  FONTS.forEach((name, index) => {
+    const bytes = fonts[index];
+    if (bytes) FS.writeFile("/fonts/" + name, bytes);
+  });
+  // fontconfig ships without a default config in this build: point it at the bundled fonts.
+  FS.writeFile("/etc/fonts/fonts.conf", FONTCONFIG);
+  FS.writeFile("/fonts/fonts.conf", FONTCONFIG);
+  return api;
 }
 
 async function compile(source, args) {
   logSink = [];
-  const api = await getApi();
-  try {
-    api.FS.unlink("out.stl");
-  } catch (error) {
-    // nothing to clear
-  }
+  const api = await createEngine();
   api.FS.writeFile("model.scad", source);
-  // A throw here (abort / out of memory) is rethrown so the host retries on a fresh instance.
-  const exitCode = api.callMain(["model.scad", "-o", "out.stl", ...args]);
-  let bytes = null;
+  // A throw here (abort / out of memory) is rethrown so the host retries on a fresh engine.
+  const exitCode = api.callMain(args);
+  let text = null;
   try {
-    const raw = api.FS.readFile("out.stl");
-    // Copy out of the wasm heap so the buffer can be transferred instead of copied again.
-    bytes = new Uint8Array(raw.length);
-    bytes.set(raw);
-  } catch (error) {
-    bytes = null;
+    text = new TextDecoder().decode(api.FS.readFile("out.off"));
+  } catch (e) {
+    text = null;
   }
-  return { exitCode, logs: logSink.slice(), bytes };
+  return { exitCode, logs: logSink.slice(), text };
 }
 
 self.onmessage = async (event) => {
   const { id, source, args } = event.data || {};
   try {
     const result = await compile(String(source || ""), Array.isArray(args) ? args : []);
-    const payload = { id, exitCode: result.exitCode, logs: result.logs, bytes: result.bytes };
-    self.postMessage(payload, result.bytes ? [result.bytes.buffer] : []);
+    self.postMessage({ id, exitCode: result.exitCode, logs: result.logs, text: result.text });
   } catch (error) {
-    apiPromise = null;
     self.postMessage({ id, fatal: String((error && error.message) || error) });
   }
 };
 `;
 
 let worker = null;
-let workerUnavailable = false;
 let sequence = 0;
 const waiting = new Map();
 
@@ -122,12 +154,19 @@ function resetWorker() {
 }
 
 // A heavy model can wedge the kernel. A run that never answers is cut off and restarted, so
-// the editor is never left compiling forever behind a hung instance.
+// the editor is never left compiling forever behind a hung engine.
 const ATTEMPT_TIMEOUT_MS = 180000;
 
 function compileInWorker(source, args) {
   return new Promise((resolve, reject) => {
-    if (!worker) worker = startWorker();
+    if (!worker) {
+      try {
+        worker = startWorker();
+      } catch (error) {
+        reject(new Error("This browser blocked the model compiler."));
+        return;
+      }
+    }
     const id = ++sequence;
     const timer = setTimeout(() => {
       waiting.delete(id);
@@ -148,68 +187,12 @@ function compileInWorker(source, args) {
   });
 }
 
-// Fallback for browsers that block workers created from a blob.
-let mainThreadFactory = null;
-
-async function compileOnMainThread(source, args) {
-  if (!mainThreadFactory) {
-    mainThreadFactory = import(/* @vite-ignore */ COMPILER_URL).then(
-      (mod) => mod.createOpenSCAD || mod.default
-    );
-  }
-  const createOpenSCAD = await mainThreadFactory;
-  const logs = [];
-  const module_ = await createOpenSCAD({
-    print: (line) => logs.push(String(line)),
-    printErr: (line) => logs.push(String(line)),
-  });
-  const api = module_.getInstance ? module_.getInstance() : module_;
-  try {
-    api.FS.unlink("out.stl");
-  } catch (error) {
-    // nothing to clear
-  }
-  api.FS.writeFile("model.scad", source);
-  const exitCode = api.callMain(["model.scad", "-o", "out.stl", ...args]);
-  let bytes = null;
-  try {
-    const raw = api.FS.readFile("out.stl");
-    bytes = new Uint8Array(raw.length);
-    bytes.set(raw);
-  } catch (error) {
-    bytes = null;
-  }
-  return { exitCode, logs, bytes };
-}
-
-async function runCompiler(source, args) {
-  if (!workerUnavailable) {
-    try {
-      if (!worker) worker = startWorker();
-    } catch (error) {
-      workerUnavailable = true;
-      return compileOnMainThread(source, args);
-    }
-    try {
-      const data = await compileInWorker(source, args);
-      if (data.fatal) throw new Error(data.fatal);
-      return data;
-    } catch (error) {
-      resetWorker();
-      throw error;
-    }
-  }
-  return compileOnMainThread(source, args);
-}
-
-// The manifold backend handles intricate CSG far beyond CGAL's reach. Builds that predate it
-// reject the flag, so it is dropped the first time the compiler says it does not know it.
+// Manifold handles intricate CSG far beyond CGAL's reach. A build that predates the flag
+// rejects it, so it is dropped the first time the compiler says it does not know it.
 let manifoldEnabled = true;
 
 function compilerArgs() {
-  const args = ["--export-format", "binstl"];
-  // Manifold is the backend that copes with genuinely intricate CSG; without it the run
-  // falls back to the CGAL kernel, which is slower but always present.
+  const args = ["--export-format", "off"];
   if (manifoldEnabled) args.push("--backend=manifold");
   return args;
 }
@@ -262,36 +245,127 @@ function firstError(logs) {
   return line ? String(line).trim() : "";
 }
 
-function meshFromStl(bytes) {
-  if (!bytes || bytes.byteLength < 84) return null;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const count = view.getUint32(80, true);
-  // A run cut off part way through leaves a header claiming more triangles than the file
-  // holds; reading past the end would throw and lose the whole compile.
-  if (!count || 84 + count * 50 > bytes.byteLength) return null;
-  const positions = new Float32Array(count * 9);
-  const normals = new Float32Array(count * 9);
-  let offset = 84;
-  let hasNormals = false;
-  for (let triangle = 0; triangle < count; triangle++) {
-    const nx = view.getFloat32(offset, true);
-    const ny = view.getFloat32(offset + 4, true);
-    const nz = view.getFloat32(offset + 8, true);
-    if (nx || ny || nz) hasNormals = true;
-    offset += 12;
-    for (let corner = 0; corner < 3; corner++) {
-      const base = triangle * 9 + corner * 3;
-      positions[base] = view.getFloat32(offset, true);
-      positions[base + 1] = view.getFloat32(offset + 4, true);
-      positions[base + 2] = view.getFloat32(offset + 8, true);
-      normals[base] = nx;
-      normals[base + 1] = ny;
-      normals[base + 2] = nz;
-      offset += 12;
+// Pulls the numbers out of one line without the cost of split() on every face of a big model.
+function scanNumbers(line) {
+  const out = [];
+  const length = line.length;
+  let i = 0;
+  while (i < length) {
+    let code = line.charCodeAt(i);
+    while (i < length && (code === 32 || code === 9 || code === 13)) {
+      i += 1;
+      code = line.charCodeAt(i);
     }
-    offset += 2;
+    if (i >= length) break;
+    const start = i;
+    while (i < length) {
+      const c = line.charCodeAt(i);
+      const digit = c >= 48 && c <= 57;
+      const part = c === 46 || c === 45 || c === 43 || c === 101 || c === 69;
+      if (!digit && !part) break;
+      i += 1;
+    }
+    if (i === start) {
+      i += 1;
+      continue;
+    }
+    out.push(Number(line.slice(start, i)));
   }
-  return { positions, normals, hasNormals, triangles: count };
+  return out;
+}
+
+function pushTriangle(vertices, a, b, c, color, positions, normals, colors) {
+  const ax = vertices[a * 3], ay = vertices[a * 3 + 1], az = vertices[a * 3 + 2];
+  const bx = vertices[b * 3], by = vertices[b * 3 + 1], bz = vertices[b * 3 + 2];
+  const cx = vertices[c * 3], cy = vertices[c * 3 + 1], cz = vertices[c * 3 + 2];
+  const ux = bx - ax, uy = by - ay, uz = bz - az;
+  const vx = cx - ax, vy = cy - ay, vz = cz - az;
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
+  const length = Math.hypot(nx, ny, nz);
+  if (length > 0) {
+    nx /= length;
+    ny /= length;
+    nz /= length;
+  } else {
+    nx = 0;
+    ny = 0;
+    nz = 1;
+  }
+  positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+  normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+  colors.push(color[0], color[1], color[2], color[0], color[1], color[2], color[0], color[1], color[2]);
+}
+
+// OFF (and its colour-carrying COFF) is what the compiler exports: vertices, then faces whose
+// index list may be followed by the face colour as either 0-1 floats or 0-255 integers.
+function meshFromOff(text) {
+  if (!text) return null;
+  const lines = text.split("\n");
+  let cursor = 0;
+
+  const nextLine = () => {
+    while (cursor < lines.length && !lines[cursor].trim()) cursor += 1;
+    return cursor < lines.length ? lines[cursor++] : "";
+  };
+
+  const header = nextLine().trim();
+  const headerMatch = header.match(/^C?OFF\s*(.*)$/);
+  if (!headerMatch) return null;
+
+  let counts = headerMatch[1].trim();
+  if (!counts) counts = nextLine().trim();
+  const [vertexCount, faceCount] = counts.split(/\s+/).map(Number);
+  if (!Number.isFinite(vertexCount) || !Number.isFinite(faceCount) || vertexCount <= 0) return null;
+
+  const vertices = new Float32Array(vertexCount * 3);
+  for (let i = 0; i < vertexCount; i += 1) {
+    const numbers = scanNumbers(nextLine());
+    if (numbers.length < 3) return null;
+    vertices[i * 3] = numbers[0];
+    vertices[i * 3 + 1] = numbers[1];
+    vertices[i * 3 + 2] = numbers[2];
+  }
+
+  const positions = [];
+  const normals = [];
+  const colors = [];
+  let colored = false;
+
+  for (let f = 0; f < faceCount; f += 1) {
+    const numbers = scanNumbers(nextLine());
+    const count = numbers[0] | 0;
+    if (count < 3 || numbers.length < count + 1) continue;
+
+    let color = DEFAULT_FACE;
+    const colorAt = count + 1;
+    if (numbers.length >= colorAt + 3) {
+      const r = numbers[colorAt];
+      const g = numbers[colorAt + 1];
+      const b = numbers[colorAt + 2];
+      if ([r, g, b].every(Number.isFinite)) {
+        const scale = Math.max(r, g, b) > 1.0001 ? 1 / 255 : 1;
+        color = [r * scale, g * scale, b * scale];
+        colored = true;
+      }
+    }
+
+    for (let j = 1; j < count - 1; j += 1) {
+      pushTriangle(vertices, numbers[1], numbers[j + 1], numbers[j + 2], color, positions, normals, colors);
+    }
+  }
+
+  if (positions.length === 0) return null;
+  const mesh = {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    colors: new Float32Array(colors),
+    hasNormals: true,
+    colored,
+    triangles: positions.length / 9,
+  };
+  return mesh;
 }
 
 function solidFromMesh(mesh) {
@@ -351,10 +425,13 @@ function boundsOf(positions) {
   return [maxX - minX, maxY - minY, maxZ - minZ].map((n) => Math.round(n * 100) / 100);
 }
 
+// How many times a run that died without geometry is retried before giving up.
+const MAX_ATTEMPTS = 4;
+
 /**
  * Compile OpenSCAD source to geometry.
  * Runs that stop without geometry (crash, out of memory, engine hiccup) are retried on a
- * fresh compiler up to MAX_ATTEMPTS times, so a heavy model keeps trying instead of failing.
+ * fresh engine up to MAX_ATTEMPTS times, so a heavy model keeps trying instead of failing.
  */
 export async function compileOpenScad(source, options = {}) {
   const onStatus = typeof options.onStatus === "function" ? options.onStatus : null;
@@ -369,13 +446,13 @@ export async function compileOpenScad(source, options = {}) {
     attempt += 1;
     if (onStatus) onStatus({ attempt, maxAttempts: MAX_ATTEMPTS });
     try {
-      raw = await runCompiler(text, compilerArgs());
+      raw = await compileInWorker(text, compilerArgs());
       if (manifoldEnabled && backendRejected(raw.logs)) {
         manifoldEnabled = false;
-        raw = await runCompiler(text, compilerArgs());
+        raw = await compileInWorker(text, compilerArgs());
       }
       lastError = null;
-      const produced = raw.bytes && raw.bytes.length > 84;
+      const produced = raw.text && raw.text.length > 0;
       if (raw.exitCode === 0 && produced) break;
       // A syntax or modelling error in the source will not change on a retry.
       if (firstError(raw.logs)) break;
@@ -392,10 +469,8 @@ export async function compileOpenScad(source, options = {}) {
   if (!raw) throw lastError || new Error("The OpenSCAD compiler could not run.");
 
   const diagnostics = parseLogs(raw.logs, raw.exitCode);
-  const bytes = raw.bytes;
-  const triangleCount = bytes && bytes.length >= 84
-    ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true)
-    : 0;
+  const mesh = raw.text ? meshFromOff(raw.text) : null;
+  const triangleCount = mesh ? mesh.triangles : 0;
   const durationMs = Math.round(now() - started);
 
   if (!triangleCount && looksOutOfMemory(raw.logs)) {
@@ -414,37 +489,23 @@ export async function compileOpenScad(source, options = {}) {
       ok: false,
       mesh: null,
       geoms: [],
-      diagnostics,
+      diagnostics: mesh
+        ? diagnostics
+        : [
+            ...diagnostics,
+            {
+              severity: "error",
+              line: null,
+              message:
+                "The compiler stopped before the mesh was complete. Compile again, or lower the detail on a very heavy model.",
+            },
+          ],
       stats: { triangles: 0, solids: 0, sizeMm: null },
       durationMs,
       attempts: attempt,
     };
   }
 
-  // The STL bytes are only a transport: the mesh is what the viewport and the exports use,
-  // so the bytes are dropped here instead of being held for the life of the result.
-  const mesh = meshFromStl(bytes);
-  if (!mesh) {
-    return {
-      engine: ENGINE_ID,
-      engineLabel: ENGINE_LABEL,
-      ok: false,
-      mesh: null,
-      geoms: [],
-      diagnostics: [
-        ...diagnostics,
-        {
-          severity: "error",
-          line: null,
-          message:
-            "The compiler stopped before the mesh was complete. Compile again, or lower the detail on a very heavy model.",
-        },
-      ],
-      stats: { triangles: 0, solids: 0, sizeMm: null },
-      durationMs,
-      attempts: attempt,
-    };
-  }
   placeOnPlate(mesh.positions);
   return {
     engine: ENGINE_ID,

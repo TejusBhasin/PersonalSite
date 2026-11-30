@@ -194,12 +194,24 @@ export default function ScadViewport({ result, loading, emptyHint }) {
     } else {
       geometry.computeVertexNormals();
     }
+    // color() faces arrive as sRGB values; three shades in linear light, so convert once here.
+    const colored = Boolean(mesh.colored && mesh.colors && mesh.colors.length === mesh.positions.length);
+    if (colored) {
+      const source = mesh.colors;
+      const linear = new Float32Array(source.length);
+      for (let i = 0; i < source.length; i += 1) {
+        const c = source[i];
+        linear[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      }
+      geometry.setAttribute("color", new THREE.BufferAttribute(linear, 3));
+    }
     geometry.computeBoundingSphere();
 
     const solid = new THREE.Mesh(
       geometry,
       new THREE.MeshStandardMaterial({
-        color: 0xd6dee9,
+        color: colored ? 0xffffff : 0xd6dee9,
+        vertexColors: colored,
         metalness: 0.1,
         roughness: 0.42,
         envMapIntensity: 1.1,

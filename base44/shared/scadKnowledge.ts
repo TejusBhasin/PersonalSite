@@ -154,7 +154,24 @@ export const RESPONSE_SCHEMA = {
   properties: {
     reply: { type: "string", description: "Short explanation for the user, 2-5 sentences, plain text." },
     title: { type: "string", description: "A short model name, 2-5 words." },
-    code: { type: "string", description: "The complete, final OpenSCAD source for the whole model." },
+    code: {
+      type: "string",
+      description:
+        "The complete OpenSCAD source. Only for a project that has no source yet; otherwise leave it empty.",
+    },
+    edits: {
+      type: "array",
+      description:
+        "Changes to the existing source, applied in order. Each find must be an exact, unique snippet copied from the current source.",
+      items: {
+        type: "object",
+        properties: {
+          find: { type: "string", description: "Exact text from the current source, whole lines including indentation." },
+          replace: { type: "string", description: "What that text becomes, with the same indentation." },
+        },
+        required: ["find", "replace"],
+      },
+    },
     parameters: {
       type: "array",
       description: "User-facing parameters that exist as variables in the code.",
@@ -176,7 +193,7 @@ export const RESPONSE_SCHEMA = {
     assumptions: { type: "array", items: { type: "string" } },
     warnings: { type: "array", items: { type: "string" } },
   },
-  required: ["reply", "code"],
+  required: ["reply"],
 };
 
 export function buildPrompt({ request, code, history, parameters, diagnostics, knowledge }) {
@@ -185,7 +202,11 @@ export function buildPrompt({ request, code, history, parameters, diagnostics, k
   sections.push(`You are SCADman's OpenSCAD engineer. You write correct, printable, parametric OpenSCAD.
 
 Rules:
-- Always return the COMPLETE final OpenSCAD source in "code", never a fragment, never a description instead of code.
+- If the project already has source code, change it with "edits": a list of { "find", "replace" } pairs.
+  "find" is copied EXACTLY from the current source (a few whole lines, unique in the file, with their
+  indentation); "replace" is what those lines become. Leave "code" empty. Never return a fragment in "code".
+- If the project is empty, put the complete new source in "code" and leave "edits" empty.
+- Never describe a change without applying it: an answer with no edits and no code changes nothing.
 - Keep user-facing dimensions as variables at the top of the file, with comments.
 - Declare them in OpenSCAD Customizer syntax so the app can build controls automatically:
   an optional "/* [Section] */" line, then "name = value; // Label [min:max]" for numbers

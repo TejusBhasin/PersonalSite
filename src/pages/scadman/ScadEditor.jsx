@@ -17,6 +17,7 @@ import {
   Upload,
   ExternalLink,
   Wand2,
+  X,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -73,7 +74,9 @@ export default function ScadEditor() {
   const [view, setView] = useState("split");
   const [tab, setTab] = useState("params");
   const [pane, setPane] = useState("code");
-  const [wide, setWide] = useState(true);
+  const [mode, setMode] = useState("wide");
+  const [railOpen, setRailOpen] = useState(true);
+  const [railTab, setRailTab] = useState("ai");
   const [exportOpen, setExportOpen] = useState(false);
   const [exporting, setExporting] = useState("");
 
@@ -95,11 +98,16 @@ export default function ScadEditor() {
   storedRef.current = storedParams;
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1280px)");
-    const apply = () => setWide(mq.matches);
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const wide = window.matchMedia("(min-width: 1280px)");
+    const apply = () => setMode(wide.matches ? "wide" : narrow.matches ? "narrow" : "medium");
     apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    narrow.addEventListener("change", apply);
+    wide.addEventListener("change", apply);
+    return () => {
+      narrow.removeEventListener("change", apply);
+      wide.removeEventListener("change", apply);
+    };
   }, []);
 
   useEffect(() => {
@@ -511,7 +519,11 @@ export default function ScadEditor() {
       .slice(0, 6)
       .map((d) => `- ${d.line ? `line ${d.line}: ` : ""}${d.message}`)
       .join("\n");
-    if (!wide) setPane("ai");
+    if (mode === "narrow") setPane("ai");
+    else if (mode === "medium") {
+      setRailOpen(true);
+      setRailTab("ai");
+    }
     runAi(
       `Fix the OpenSCAD compile errors in this model and return the complete corrected source, keeping the design intent.\n\nCompiler output:\n${lines}`
     );
@@ -647,6 +659,19 @@ export default function ScadEditor() {
           </span>
         )}
 
+        {mode === "medium" && (
+          <button
+            type="button"
+            onClick={() => setRailOpen((open) => !open)}
+            className="scad-btn scad-btn-sm"
+            title={railOpen ? "Hide the assistant" : "Show the assistant beside the code"}
+            style={railOpen ? { borderColor: "var(--scad-accent)", color: "var(--scad-accent)" } : undefined}
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Assistant</span>
+          </button>
+        )}
+
         <div className="hidden items-center gap-0.5 rounded-md border p-0.5 sm:flex" style={{ borderColor: "var(--scad-line)" }}>
           {[
             ["code", Code2],
@@ -744,7 +769,7 @@ export default function ScadEditor() {
         )}
       </div>
 
-      {wide ? (
+      {mode === "wide" ? (
         <div className="flex min-h-0 flex-1">
           <aside
             className="flex w-[310px] shrink-0 flex-col border-r"
@@ -791,6 +816,79 @@ export default function ScadEditor() {
           >
             {paramsPanel}
           </aside>
+        </div>
+      ) : mode === "medium" ? (
+        <div className="flex min-h-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1">
+              {view !== "preview" && (
+                <div
+                  className={`min-w-0 flex-1 ${view === "split" ? "border-r" : ""}`}
+                  style={{ borderColor: "var(--scad-line)" }}
+                >
+                  <ScadMonacoEditor
+                    ref={editorRef}
+                    value={code}
+                    onChange={setCode}
+                    fontSize={profile?.editor_font_size || 12}
+                    tabSize={profile?.editor_tab_width || 2}
+                  />
+                </div>
+              )}
+              {view !== "code" && (
+                <div className="min-w-0 flex-1">
+                  <ScadViewport result={compile.result} loading={compile.loading} />
+                </div>
+              )}
+            </div>
+            <DiagnosticsBar
+              errors={errors}
+              warnings={warnings}
+              error={compile.error}
+              stats={compile.result?.stats}
+              engineLabel={compile.result?.engineLabel}
+              loading={compile.loading}
+              attempt={compileAttempt}
+              onFix={fixWithAi}
+              fixing={aiBusy}
+            />
+          </div>
+
+          {railOpen && (
+            <aside
+              className="flex w-[300px] shrink-0 flex-col border-l"
+              style={{ borderColor: "var(--scad-line)", background: "var(--scad-panel)" }}
+            >
+              <div className="flex items-center border-b" style={{ borderColor: "var(--scad-line)" }}>
+                {[
+                  ["ai", "Assistant"],
+                  ["params", "Params"],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setRailTab(id)}
+                    className="flex-1 border-b-2 px-2 py-2 text-[10px] font-bold uppercase tracking-[0.1em]"
+                    style={{
+                      borderColor: railTab === id ? "var(--scad-accent)" : "transparent",
+                      color: railTab === id ? "var(--scad-text)" : "var(--scad-dim)",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setRailOpen(false)}
+                  className="scad-btn scad-btn-ghost scad-btn-sm"
+                  title="Hide this panel"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1">{railTab === "ai" ? aiPanel : paramsPanel}</div>
+            </aside>
+          )}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">

@@ -2,6 +2,18 @@ import { useEffect } from "react";
 
 const BLOCKED_COMBOS = new Set(["c", "x", "v", "p", "s", "u", "a"]);
 
+// The guard protects the published pages. Typing surfaces (the SCADman code workspace, the
+// assistant box, any input on the site) are exempt: blocking the clipboard there stops the
+// user pasting their own code into their own editor, which protects nothing.
+function isTypingSurface(target) {
+  const element = target instanceof Element ? target : null;
+  if (!element) return false;
+  return Boolean(
+    element.closest(".scadman") ||
+      element.closest("input, textarea, select, [contenteditable='true']")
+  );
+}
+
 export default function ContentGuard() {
   useEffect(() => {
     const block = (e) => {
@@ -9,11 +21,18 @@ export default function ContentGuard() {
       e.stopPropagation();
     };
 
-    const onContextMenu = (e) => block(e);
-    const onCopyCut = (e) => block(e);
+    const onContextMenu = (e) => {
+      if (isTypingSurface(e.target)) return;
+      block(e);
+    };
+    const onCopyCut = (e) => {
+      if (isTypingSurface(e.target)) return;
+      block(e);
+    };
     const onDragStart = (e) => block(e);
 
     const onKeyDown = (e) => {
+      if (isTypingSurface(e.target)) return;
       if ((e.ctrlKey || e.metaKey) && BLOCKED_COMBOS.has((e.key || "").toLowerCase())) {
         block(e);
       }

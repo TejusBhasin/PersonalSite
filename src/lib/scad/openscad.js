@@ -121,11 +121,29 @@ function resetWorker() {
   waiting.clear();
 }
 
+// A heavy model can wedge the kernel. A run that never answers is cut off and restarted, so
+// the editor is never left compiling forever behind a hung instance.
+const ATTEMPT_TIMEOUT_MS = 180000;
+
 function compileInWorker(source, args) {
   return new Promise((resolve, reject) => {
     if (!worker) worker = startWorker();
     const id = ++sequence;
-    waiting.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      waiting.delete(id);
+      resetWorker();
+      reject(new Error("The compiler took too long and was restarted."));
+    }, ATTEMPT_TIMEOUT_MS);
+    waiting.set(id, {
+      resolve: (data) => {
+        clearTimeout(timer);
+        resolve(data);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
     worker.postMessage({ id, source, args });
   });
 }
@@ -245,8 +263,12 @@ function firstError(logs) {
 }
 
 function meshFromStl(bytes) {
+  if (!bytes || bytes.byteLength < 84) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const count = view.getUint32(80, true);
+  // A run cut off part way through leaves a header claiming more triangles than the file
+  // holds; reading past the end would throw and lose the whole compile.
+  if (!count || 84 + count * 50 > bytes.byteLength) return null;
   const positions = new Float32Array(count * 9);
   const normals = new Float32Array(count * 9);
   let offset = 84;
@@ -376,14 +398,35 @@ export async function compileOpenScad(source, options = {}) {
   // The STL bytes are only a transport: the mesh is what the viewport and the exports use,
   // so the bytes are dropped here instead of being held for the life of the result.
   const mesh = meshFromStl(bytes);
+  if (!mesh) {
+    return {
+      engine: ENGINE_ID,
+      engineLabel: ENGINE_LABEL,
+      ok: false,
+      mesh: null,
+      geoms: [],
+      diagnostics: [
+        ...diagnostics,
+        {
+          severity: "error",
+          line: null,
+          message:
+            "The compiler stopped before the mesh was complete. Compile again, or lower the detail on a very heavy model.",
+        },
+      ],
+      stats: { triangles: 0, solids: 0, sizeMm: null },
+      durationMs,
+      attempts: attempt,
+    };
+  }
   return {
     engine: ENGINE_ID,
     engineLabel: ENGINE_LABEL,
     ok: true,
     mesh,
-    geoms: triangleCount <= GEOM_LIMIT ? [solidFromMesh(mesh)] : [],
+    geoms: mesh.triangles <= GEOM_LIMIT ? [solidFromMesh(mesh)] : [],
     diagnostics,
-    stats: { triangles: triangleCount, solids: 1, sizeMm: boundsOf(mesh.positions) },
+    stats: { triangles: mesh.triangles, solids: 1, sizeMm: boundsOf(mesh.positions) },
     durationMs,
     attempts: attempt,
   };

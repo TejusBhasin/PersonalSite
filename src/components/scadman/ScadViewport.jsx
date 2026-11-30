@@ -234,24 +234,25 @@ export default function ScadViewport({ result, loading, emptyHint }) {
     <div className="relative h-full w-full">
       <div ref={hostRef} className="h-full w-full" />
 
-      <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-        <span className={`scad-chip ${result?.ok ? "scad-chip-ok" : "scad-chip-warn"}`}>
-          {result?.engineLabel || "no geometry"}
-        </span>
-        {triangles > 0 && <span className="scad-chip">{triangles.toLocaleString()} tris</span>}
-        {stats?.sizeMm && (
-          <span className="scad-chip">
-            {stats.sizeMm[0]} × {stats.sizeMm[1]} × {stats.sizeMm[2]} mm
-          </span>
-        )}
-        {result?.durationMs > 0 && <span className="scad-chip">{result.durationMs} ms</span>}
-      </div>
+      {triangles > 0 && (
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+          <span className="scad-chip scad-chip-ok">{triangles.toLocaleString()} tris</span>
+          {stats?.sizeMm && (
+            <span className="scad-chip">
+              {stats.sizeMm[0]} × {stats.sizeMm[1]} × {stats.sizeMm[2]} mm
+            </span>
+          )}
+        </div>
+      )}
 
-      <div className="absolute right-3 top-3 flex items-center gap-1.5">
+      <div
+        className="absolute right-3 top-3 flex items-center gap-0.5 rounded-md border p-0.5"
+        style={{ borderColor: "var(--scad-line)", background: "rgba(15, 19, 26, 0.82)" }}
+      >
         <button
           type="button"
           onClick={() => setWireframe((v) => !v)}
-          className="scad-btn scad-btn-sm"
+          className="scad-btn scad-btn-ghost scad-btn-sm"
           title="Toggle wireframe"
         >
           <Box className="h-3.5 w-3.5" />
@@ -260,7 +261,7 @@ export default function ScadViewport({ result, loading, emptyHint }) {
           type="button"
           onClick={() => setEdges((v) => !v)}
           disabled={!edgesAvailable}
-          className="scad-btn scad-btn-sm"
+          className="scad-btn scad-btn-ghost scad-btn-sm"
           title={edgesAvailable ? "Toggle facet edges" : "Facet edges are off for very dense models"}
         >
           <Spline className="h-3.5 w-3.5" />
@@ -268,7 +269,7 @@ export default function ScadViewport({ result, loading, emptyHint }) {
         <button
           type="button"
           onClick={() => setGrid((v) => !v)}
-          className="scad-btn scad-btn-sm"
+          className="scad-btn scad-btn-ghost scad-btn-sm"
           title="Toggle grid and axes"
         >
           <Grid3x3 className="h-3.5 w-3.5" />
@@ -276,15 +277,11 @@ export default function ScadViewport({ result, loading, emptyHint }) {
         <button
           type="button"
           onClick={() => ctxRef.current?.fit?.(true)}
-          className="scad-btn scad-btn-sm"
+          className="scad-btn scad-btn-ghost scad-btn-sm"
           title="Fit model to view"
         >
           <Crosshair className="h-3.5 w-3.5" />
         </button>
-      </div>
-
-      <div className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--scad-dim)]">
-        drag to orbit · scroll to zoom · right-drag to pan
       </div>
 
       {loading && (

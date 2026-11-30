@@ -309,6 +309,32 @@ function solidFromMesh(mesh) {
   return geometries.geom3.create(triangles);
 }
 
+// Sits the part on the build plate: centred on X/Y with its lowest point on Z = 0. The offset is
+// written into the mesh, so the preview, the exports and the slicer all agree and no geometry
+// ends up under the plane or lost in negative space.
+function placeOnPlate(positions) {
+  if (!positions || positions.length === 0) return;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity;
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+  }
+  const dx = -((minX + maxX) / 2);
+  const dy = -((minY + maxY) / 2);
+  const dz = -minZ;
+  if (!dx && !dy && !dz) return;
+  for (let i = 0; i < positions.length; i += 3) {
+    positions[i] += dx;
+    positions[i + 1] += dy;
+    positions[i + 2] += dz;
+  }
+}
+
 function boundsOf(positions) {
   if (!positions || positions.length === 0) return null;
   let minX = Infinity, minY = Infinity, minZ = Infinity;
@@ -419,6 +445,7 @@ export async function compileOpenScad(source, options = {}) {
       attempts: attempt,
     };
   }
+  placeOnPlate(mesh.positions);
   return {
     engine: ENGINE_ID,
     engineLabel: ENGINE_LABEL,

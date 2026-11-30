@@ -649,7 +649,7 @@ export default function ScadEditor() {
           {saveState === "saved" ? "saved" : saveState === "saving" ? "saving" : "save failed"}
         </span>
         {dirty && <span className="scad-chip scad-chip-warn">unsaved</span>}
-        <span className="scad-chip">{project.visibility}</span>
+        <span className="scad-chip hidden xl:inline-flex">{project.visibility}</span>
 
         <div className="flex-1" />
 

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
+  ChevronsLeft,
+  ChevronsRight,
   Compass,
   FolderOpen,
   Heart,
@@ -38,6 +40,25 @@ function initials(user) {
 export default function ScadLayout() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  // The desktop navigation can fold down to a rail of icons, which gives the editor the width.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem("scadman:nav") === "collapsed";
+    } catch {
+      return false;
+    }
+  });
+  const toggleCollapsed = () => {
+    setCollapsed((value) => {
+      const next = !value;
+      try {
+        window.localStorage.setItem("scadman:nav", next ? "collapsed" : "open");
+      } catch {
+        // storage blocked: the choice just does not persist
+      }
+      return next;
+    });
+  };
   const location = useLocation();
   const active = NAV.find((item) => location.pathname.startsWith(item.to));
 
@@ -56,6 +77,15 @@ export default function ScadLayout() {
           </span>
         </Link>
         <div className="flex-1" />
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          className="scad-btn scad-btn-ghost scad-btn-sm hidden lg:inline-flex"
+          title="Collapse navigation"
+          aria-label="Collapse navigation"
+        >
+          <ChevronsLeft className="h-4 w-4" />
+        </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -133,10 +163,54 @@ export default function ScadLayout() {
     </aside>
   );
 
+  const rail = (
+    <aside className="scad-sidebar scad-sidebar-rail">
+      <div className="flex h-14 items-center justify-center border-b" style={{ borderColor: "var(--scad-line)" }}>
+        <Link to="/scadman/home" title="SCADman">
+          <ScadMark size={20} />
+        </Link>
+      </div>
+
+      <div className="px-1.5 pt-3">
+        <Link to="/scadman/create" className="scad-btn scad-btn-primary scad-btn-sm w-full" title="New project">
+          <Plus className="h-4 w-4" />
+        </Link>
+      </div>
+
+      <nav className="scad-nav">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            title={label}
+            aria-label={label}
+            className={({ isActive }) => `scad-navlink${isActive ? " active" : ""}`}
+          >
+            <Icon className="h-4 w-4" />
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="flex-1" />
+
+      <div className="border-t p-1.5" style={{ borderColor: "var(--scad-line)" }}>
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          className="scad-btn scad-btn-ghost scad-btn-sm w-full"
+          title="Show navigation labels"
+          aria-label="Show navigation labels"
+        >
+          <ChevronsRight className="h-4 w-4" />
+        </button>
+      </div>
+    </aside>
+  );
+
   return (
     <div className="scadman">
       <div className="scad-shell">
-        <div className="hidden lg:block">{sidebar}</div>
+        <div className="hidden lg:block">{collapsed ? rail : sidebar}</div>
 
         {open && (
           <div className="fixed inset-0 z-50 flex lg:hidden">

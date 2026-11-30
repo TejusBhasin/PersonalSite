@@ -101,8 +101,10 @@ async function compile(source, args) {
   logSink = [];
   const api = await createEngine();
   api.FS.writeFile("model.scad", source);
+  // The source and the output path are always the first arguments: without them the compiler
+  // falls back to its GUI mode, which cannot open a display and exits without geometry.
   // A throw here (abort / out of memory) is rethrown so the host retries on a fresh engine.
-  const exitCode = api.callMain(args);
+  const exitCode = api.callMain(["model.scad", "-o", "out.off", ...args]);
   let text = null;
   try {
     text = new TextDecoder().decode(api.FS.readFile("out.off"));
@@ -229,7 +231,15 @@ function parseLogs(logs, exitCode) {
     out.push({ severity, line: line ? Number(line[1]) : null, message });
   }
   if (exitCode !== 0 && !out.some((d) => d.severity === "error")) {
-    out.unshift({ severity: "error", line: null, message: "OpenSCAD could not render this source." });
+    const tail = (logs || [])
+      .map((entry) => String(entry).trim())
+      .filter(Boolean)
+      .pop();
+    out.unshift({
+      severity: "error",
+      line: null,
+      message: tail || "OpenSCAD could not render this source.",
+    });
   }
   return out;
 }
@@ -447,6 +457,9 @@ export async function compileOpenScad(source, options = {}) {
     if (onStatus) onStatus({ attempt, maxAttempts: MAX_ATTEMPTS });
     try {
       raw = await compileInWorker(text, compilerArgs());
+      // A failure inside the worker (engine could not load, out of memory) carries its own
+      // message: surface it instead of leaving the run to look like an empty render.
+      if (raw.fatal) throw new Error(raw.fatal);
       if (manifoldEnabled && backendRejected(raw.logs)) {
         manifoldEnabled = false;
         raw = await compileInWorker(text, compilerArgs());

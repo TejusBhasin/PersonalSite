@@ -24,8 +24,7 @@ import Tools from './pages/Tools';
 import Tool from './pages/Tool';
 import VisitTracker from './components/VisitTracker';
 import ContentGuard from './components/ContentGuard';
-import Invidious from './pages/Invidious';
-import Vidious from './pages/Vidious';
+import Tbty from './pages/Tbty';
 import More from './pages/More';
 import AndMore from './pages/AndMore';
 import ScadLanding from './pages/scadman/ScadLanding';
@@ -84,8 +83,9 @@ const AuthenticatedApp = () => {
         {/* Add your page Route elements here */}
       </Route>
       <Route path="/project/:slug" element={<ProjectDetail />} />
-      <Route path="/invidious" element={<Invidious />} />
-      <Route path="/vidious" element={<Vidious />} />
+      <Route path="/tbty" element={<Tbty />} />
+      <Route path="/invidious" element={<Navigate to="/tbty" replace />} />
+      <Route path="/vidious" element={<Navigate to="/tbty" replace />} />
       <Route path="/more" element={<More />} />
       <Route path="/andmore" element={<AndMore />} />
       <Route path="/games/:slug" element={<PlayGame />} />

@@ -4,7 +4,8 @@ import useRssFeed from "@/hooks/useRssFeed";
 import FeedItem from "@/components/rss/FeedItem";
 
 export default function FeedStrip() {
-  const { items, feeds, loading, error } = useRssFeed(4);
+  // Enough for a full pass over every source plus a few repeats, so no feed is ever missing here.
+  const { items, feeds, loading, error } = useRssFeed(8);
 
   return (
     <section className="border-t border-border bg-secondary/30">

@@ -107,10 +107,6 @@ export default async function (req) {
     const limit = Math.min(Math.max(Number(body?.limit) || 40, 1), MAX_ITEMS);
     const fresh = body?.fresh === true;
 
-    if (!fresh && cache.payload && Date.now() - cache.at < CACHE_MS) {
-      return Response.json({ ...cache.payload, items: cache.payload.items.slice(0, limit), cached: true });
-    }
-
     const base44 = createClientFromRequest(req);
     const page = await base44.asServiceRole.entities.RssFeed.filter(
       { enabled: true },
@@ -118,19 +114,40 @@ export default async function (req) {
     );
     const feeds = Array.isArray(page) ? page : page?.items || [];
 
+    // The cache is keyed to the exact set of sources, so adding, editing or removing a feed shows
+    // up on the very next load instead of hiding behind a cached copy for the rest of the window.
+    const signature = feeds.map((feed) => `${feed.id}:${feed.url}:${feed.enabled}`).join('|');
+
+    if (!fresh && cache.payload && cache.signature === signature && Date.now() - cache.at < CACHE_MS) {
+      return Response.json({ ...cache.payload, items: cache.payload.items.slice(0, limit), cached: true });
+    }
+
     const results = await Promise.allSettled(feeds.map((feed) => loadFeed(feed)));
-    const items = [];
     const errors = [];
+    const lists = [];
 
     results.forEach((result, index) => {
       if (result.status === 'fulfilled') {
-        items.push(...result.value);
+        lists.push(
+          result.value
+            .slice()
+            .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
+        );
       } else {
         errors.push({ label: feeds[index]?.label || 'Feed', error: String(result.reason?.message || result.reason) });
       }
     });
 
-    items.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    // One story from every source, then the next story from every source, and so on, so the cards
+    // show the breadth of the feeds rather than whichever one publishes most often.
+    const items = [];
+    for (let depth = 0; items.length < MAX_ITEMS; depth += 1) {
+      const round = lists.filter((list) => depth < list.length);
+      if (round.length === 0) break;
+      round.forEach((list) => {
+        if (items.length < MAX_ITEMS) items.push(list[depth]);
+      });
+    }
 
     const payload = {
       items: items.slice(0, MAX_ITEMS),
@@ -145,7 +162,7 @@ export default async function (req) {
       fetched_at: new Date().toISOString(),
     };
 
-    cache = { at: Date.now(), payload };
+    cache = { at: Date.now(), payload, signature };
     return Response.json({ ...payload, items: payload.items.slice(0, limit), cached: false });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

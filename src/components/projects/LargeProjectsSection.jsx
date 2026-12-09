@@ -135,7 +135,7 @@ export default function LargeProjectsSection({ heading = "Large Projects" }) {
   }, []);
 
   return (
-    <section className="bg-background py-24 px-6 relative">
+    <section id="projects" className="bg-background py-24 px-6 relative scroll-mt-16">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes cardReveal {
           from { opacity: 0; transform: translateY(32px); }

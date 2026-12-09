@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, Award, BookOpen, Camera, Trophy, Users, Medal, Star, Plane,
+  ArrowDown, ArrowUpRight, Award, BookOpen, Camera, Trophy, Users, Medal, Star, Plane,
   Vote, Megaphone, Code, Globe, Landmark, Mic, Brain, GraduationCap, Lightbulb, Music,
   Palette, Rocket, FlaskConical, Atom, Microscope, Mail, Phone, Linkedin, Github, Download,
 } from "lucide-react";
@@ -61,14 +61,30 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
-function SectionHead({ title }) {
+function SectionHead({ title, action }) {
   return (
-    <div className="mb-10 flex items-end justify-between gap-6 border-b border-border pb-4 sm:mb-14">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4 sm:mb-14">
       <h2 className="display text-3xl text-foreground sm:text-5xl">{title}</h2>
-      <span className="pb-2 text-sm text-muted-foreground" aria-hidden="true">
-        ✦
-      </span>
+      <div className="flex items-center gap-4 pb-2">
+        {action}
+        <span className="text-sm text-muted-foreground" aria-hidden="true">
+          ✦
+        </span>
+      </div>
     </div>
+  );
+}
+
+function SkipToProjects() {
+  return (
+    <button
+      type="button"
+      onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+    >
+      Skip to projects
+      <ArrowDown className="h-3 w-3" />
+    </button>
   );
 }
 
@@ -219,7 +235,7 @@ function AchievementsSection({ texts, placards, awards }) {
   return (
     <section className="border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
-        <SectionHead title={texts.achievements_heading} />
+        <SectionHead title={texts.achievements_heading} action={<SkipToProjects />} />
 
         {large.map((placard, index) => {
           const Icon = ICON_MAP[placard.icon] || Trophy;

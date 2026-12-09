@@ -73,8 +73,12 @@ export default async function(req) {
 
     if (action === 'rssSave') {
       const label = String(body?.label || '').trim().slice(0, 80);
-      const url = String(body?.url || '').trim().slice(0, 500);
+      let url = String(body?.url || '').trim().slice(0, 500);
       if (!label) return Response.json({ error: 'A name is required' }, { status: 400 });
+      // A pasted "example.com/feed.xml" is the feed they meant, so fill in the scheme.
+      if (url && !/^[a-z][a-z0-9+.-]*:\/\//i.test(url) && /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(url)) {
+        url = `https://${url}`;
+      }
       if (!/^https?:\/\//i.test(url)) {
         return Response.json({ error: 'The feed URL must start with http:// or https://' }, { status: 400 });
       }

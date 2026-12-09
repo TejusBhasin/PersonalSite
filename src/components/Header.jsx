@@ -1,9 +1,20 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import useSiteTexts from "@/hooks/useSiteTexts";
-import { Button } from "@/components/ui/button";
+
+const NAV = [
+  { to: "/", label: "Home" },
+  { to: "/devlog", label: "Devlog" },
+  { to: "/photo-album", label: "Gallery" },
+  { to: "/tools", label: "Tools" },
+];
+
+const EXTERNAL = [
+  { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn" },
+  { href: "https://github.com/TejusBhasin", label: "GitHub" },
+];
 
 export default function Header() {
   const texts = useSiteTexts();
@@ -11,161 +22,87 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header 
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled 
-          ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm py-3" 
-          : "bg-transparent py-5"
+    <header
+      className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
+        scrolled ? "border-border bg-background/90 backdrop-blur-md" : "border-transparent bg-background"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Logo / Brand */}
-        <Link
-          to="/"
-          className="font-black text-lg tracking-widest text-foreground hover:text-foreground/70 transition-colors duration-300 uppercase"
-          style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-        >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6">
+        <Link to="/" className="display text-[15px] tracking-tight text-foreground sm:text-base">
           {texts?.brand_name ?? "Tejus Bhasin"}
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden sm:flex items-center gap-8">
-          <Link
-            to="/"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            Home
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </Link>
-          <Link
-            to="/devlog"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            Devlog
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </Link>
-          <Link
-            to="/photo-album"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            Gallery
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </Link>
-          <Link
-            to="/tools"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            Tools
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </Link>
-          <a
-            href="mailto:tejusbhasin17@gmail.com"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
+        <nav className="hidden items-center gap-7 sm:flex">
+          {NAV.map((item) => (
+            <Link key={item.to} to={item.to} className="eyebrow transition-colors hover:text-foreground">
+              {item.label}
+            </Link>
+          ))}
+          {EXTERNAL.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="eyebrow transition-colors hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+          <a href="mailto:tejusbhasin17@gmail.com" className="pill !px-5 !py-2 !text-[10.5px]">
             Contact
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/tejusbhasin/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            LinkedIn
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
-          </a>
-          <a
-            href="https://github.com/TejusBhasin"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-bold tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors duration-300 relative group"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            GitHub
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-foreground transition-all duration-300 group-hover:w-full" />
           </a>
         </nav>
 
-        {/* Mobile menu */}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild className="sm:hidden">
-            <Button variant="ghost" size="icon" className="text-foreground">
-              <Menu className="h-6 w-6" />
-            </Button>
+            <button
+              type="button"
+              aria-label="Open menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </SheetTrigger>
-          <SheetContent side="right" className="bg-background w-full sm:w-80 border-l border-border">
+          <SheetContent side="right" className="w-full border-l border-border bg-background sm:w-80">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-            <nav className="flex flex-col gap-8 mt-16 px-4">
-              <Link
-                to="/"
-                onClick={() => setMenuOpen(false)}
-                className="text-2xl font-black tracking-widest uppercase text-foreground hover:text-foreground/70 transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                Home
-              </Link>
-              <Link
-                to="/devlog"
-                onClick={() => setMenuOpen(false)}
-                className="text-2xl font-black tracking-widest uppercase text-foreground hover:text-foreground/70 transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                Devlog
-              </Link>
-              <Link
-                to="/photo-album"
-                onClick={() => setMenuOpen(false)}
-                className="text-2xl font-black tracking-widest uppercase text-foreground hover:text-foreground/70 transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                Gallery
-              </Link>
-              <Link
-                to="/tools"
-                onClick={() => setMenuOpen(false)}
-                className="text-2xl font-black tracking-widest uppercase text-foreground hover:text-foreground/70 transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                Tools
-              </Link>
-              <a
-                href="mailto:tejusbhasin17@gmail.com"
-                className="text-2xl font-black tracking-widest uppercase text-foreground/70 hover:text-foreground transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
+            <div className="mt-4 flex items-center justify-between">
+              <span className="eyebrow">Menu</span>
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="mt-10 flex flex-col">
+              {NAV.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className="display border-b border-border/70 py-4 text-3xl text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {EXTERNAL.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="display border-b border-border/70 py-4 text-3xl text-foreground"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a href="mailto:tejusbhasin17@gmail.com" className="display border-b border-border/70 py-4 text-3xl text-foreground">
                 Contact
-              </a>
-              <a
-                href="https://www.linkedin.com/in/tejusbhasin/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-2xl font-black tracking-widest uppercase text-foreground/70 hover:text-foreground transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                LinkedIn
-              </a>
-              <a
-                href="https://github.com/TejusBhasin"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-2xl font-black tracking-widest uppercase text-foreground/70 hover:text-foreground/70 transition-colors duration-200"
-                style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-              >
-                GitHub
               </a>
             </nav>
           </SheetContent>

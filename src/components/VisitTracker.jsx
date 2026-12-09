@@ -29,11 +29,12 @@ function writeCache(banned) {
   }
 }
 
-// Gates the whole site: nothing renders until the visitor is known to be allowed,
-// so a blocked network or device never sees a glimpse of the page.
+// The page paints immediately and the access check runs alongside it: a blocked network or
+// device is swapped to the error screen the moment the answer arrives, while everyone else
+// never waits on a lookup before seeing the site.
 export default function VisitTracker({ children }) {
   const location = useLocation();
-  const [verdict, setVerdict] = useState(readCache);
+  const [verdict, setVerdict] = useState(() => readCache() ?? "ok");
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +60,5 @@ export default function VisitTracker({ children }) {
   }, [location.pathname]);
 
   if (verdict === "blocked") return <ServerError />;
-  if (verdict === null) return <div className="fixed inset-0 bg-background" />;
   return children;
 }

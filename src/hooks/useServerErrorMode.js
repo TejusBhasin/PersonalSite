@@ -6,7 +6,8 @@ import { base44 } from "@/api/base44Client";
 //   1 = show the server error screen to everyone
 //   3 = show the screen only off the Base44 domain (e.g. on tejusbhasin.info),
 //       while everything stays normal on tejusbhasin.base44.app
-// Returns null while loading; falls back to 0 (site up) on any error.
+// Starts at 0 (site up) so the page paints without waiting on a request; the stored mode is
+// applied as soon as it arrives. Any error also leaves the site up.
 const BASE44_HOST = "tejusbhasin.base44.app";
 
 function isBase44Host() {
@@ -14,7 +15,7 @@ function isBase44Host() {
 }
 
 export default function useServerErrorMode() {
-  const [mode, setMode] = useState(null);
+  const [mode, setMode] = useState(0);
 
   useEffect(() => {
     let cancelled = false;

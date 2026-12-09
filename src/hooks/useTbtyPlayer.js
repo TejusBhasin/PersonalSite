@@ -1,35 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import dashjs from "dashjs";
-import { getActiveInstance, probeDash, tbtyFetch } from "@/lib/tbty/instances";
+import { getActiveInstance, tbtyFetch } from "@/lib/tbty/instances";
 import { activeCue, parseVtt } from "@/lib/tbty/format";
 
-// Player engine for /tbty. It plays the instance's own proxied DASH manifest when one is
-// available (that is what gives 1080p+ and the separate audio track), and falls back to a
-// progressive MP4 stream from the video object when DASH is refused. If the stream dies
-// mid-playback it drops to progressive instead of stopping on an error screen.
+// Playback is the instance's own progressive MP4 stream: it starts on the first click, needs no
+// manifest fetch or extra library, and plays on every browser and phone. If a stream refuses to
+// load, the next instance's copy of the same video is tried before showing an error.
 
-const pickProgressive = (video) => {
+const heightOf = (format) => {
+  const match = String(format.qualityLabel || "").match(/(\d+)/);
+  if (match) return Number(match[1]);
+  return Number(format.itag) === 22 ? 720 : 360;
+};
+
+const pickProgressive = (video, instance) => {
   const formats = Array.isArray(video?.formatStreams) ? video.formatStreams : [];
   if (!formats.length) return "";
-  const height = (format) => {
-    const match = String(format.qualityLabel || "").match(/(\d+)/);
-    if (match) return Number(match[1]);
-    return Number(format.itag) === 22 ? 720 : 360;
-  };
-  return [...formats].sort((a, b) => height(b) - height(a))[0]?.url || "";
+  const best = [...formats].sort((a, b) => heightOf(b) - heightOf(a))[0];
+  const url = String(best?.url || "");
+  if (!url) return "";
+  if (url.startsWith("/") && instance && /^https?:\/\//.test(instance)) return `${instance}${url}`;
+  return url;
 };
 
 export default function useTbtyPlayer({ video, instance, autoPlay = true }) {
   const videoRef = useRef(null);
-  const playerRef = useRef(null);
   const cuesRef = useRef([]);
+  const triedRef = useRef(false);
   const [status, setStatus] = useState("idle");
-  const [mode, setMode] = useState("");
   const [src, setSrc] = useState("");
   const [error, setError] = useState("");
   const [streamInstance, setStreamInstance] = useState("");
-  const [qualities, setQualities] = useState([]);
-  const [quality, setQualityState] = useState("auto");
   const [captions, setCaptions] = useState([]);
   const [caption, setCaption] = useState("");
   const [cue, setCue] = useState("");
@@ -37,140 +37,97 @@ export default function useTbtyPlayer({ video, instance, autoPlay = true }) {
 
   const videoId = video?.videoId || "";
 
-  const teardown = useCallback(() => {
-    const player = playerRef.current;
-    if (player) {
-      try {
-        player.reset();
-      } catch {
-        // already disposed
-      }
-      playerRef.current = null;
-    }
-    const el = videoRef.current;
-    if (el) {
-      try {
-        el.pause();
-      } catch {
-        // ignore
-      }
-    }
-  }, []);
-
+  // A new video (or a retry) starts from a clean player.
   useEffect(() => {
-    teardown();
     cuesRef.current = [];
     setCue("");
     setSrc("");
-    setMode("");
     setError("");
-    setQualities([]);
-    setQualityState("auto");
     setStatus(videoId ? "loading" : "idle");
-  }, [videoId, attempt, teardown]);
+  }, [videoId, attempt]);
 
   useEffect(() => {
     setCaptions(Array.isArray(video?.captions) ? video.captions : []);
     setCaption("");
   }, [videoId, video]);
 
-  // Resolve a playable source: DASH first, then progressive, then another instance.
+  // The stream that comes with the video object is used straight away; after a dead stream
+  // the next instance's copy is fetched instead.
   useEffect(() => {
-    if (!videoId) return undefined;
+    if (!videoId) return;
+    const direct = triedRef.current ? "" : pickProgressive(video, instance);
+    if (direct) {
+      setSrc(prev => (prev === direct ? prev : direct));
+      setStreamInstance(instance || "");
+      setStatus("ready");
+      setError("");
+      return;
+    }
+    // No stream in this copy of the video: ask another instance for it.
     let cancelled = false;
-    (async () => {
-      const base = instance || getActiveInstance();
-      const manifest = await probeDash(base, videoId);
-      if (cancelled) return;
-      if (manifest) {
-        setSrc(manifest);
-        setMode("dash");
-        setStreamInstance(base);
-        setStatus("ready");
-        return;
-      }
-      const progressive = pickProgressive(video);
-      if (progressive) {
-        setSrc(progressive);
-        setMode("progressive");
-        setStreamInstance(base);
-        setStatus("ready");
-        return;
-      }
-      try {
-        const res = await tbtyFetch(`/api/v1/videos/${videoId}`);
+    tbtyFetch(`/api/v1/videos/${videoId}`)
+      .then((res) => {
         if (cancelled) return;
-        const alt = pickProgressive(res.data);
-        if (alt) {
-          setSrc(alt);
-          setMode("progressive");
-          setStreamInstance(res.instance);
-          setStatus("ready");
+        const alt = pickProgressive(res.data, res.instance);
+        if (!alt) {
+          setStatus("error");
+          setError("No instance would deliver this video right now. Switch instance and try again.");
           return;
         }
-      } catch {
-        // fall through to the error state below
-      }
-      if (cancelled) return;
-      setStatus("error");
-      setError("No instance would deliver this video right now. Try again, or switch instance.");
-    })();
+        setStreamInstance(res.instance);
+        setSrc(alt);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setStatus("error");
+        setError("No instance would deliver this video right now. Switch instance and try again.");
+      });
     return () => {
       cancelled = true;
     };
-  }, [videoId, attempt, instance, video]);
+  }, [videoId, attempt, video, instance]);
 
+  // Attach the stream and start it. A dead stream hops to another instance once.
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !src) return undefined;
 
-    if (mode === "dash") {
-      const player = dashjs.MediaPlayer().create();
-      playerRef.current = player;
-      const collect = () => {
-        const list = player.getBitrateInfoListFor("video") || [];
-        const mapped = list
-          .filter((entry) => entry && entry.height)
-          .map((entry) => ({ index: entry.qualityIndex, height: entry.height }))
-          .sort((a, b) => b.height - a.height);
-        if (mapped.length) setQualities(mapped);
-      };
-      player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, collect);
-      player.on(dashjs.MediaPlayer.events.ERROR, () => {
-        const progressive = pickProgressive(video);
-        if (progressive) {
-          setMode("progressive");
-          setSrc(progressive);
-        } else {
-          setStatus("error");
-          setError("The stream stopped before it could play.");
-        }
-      });
-      player.initialize(el, src, autoPlay);
-      return () => {
-        try {
-          player.reset();
-        } catch {
-          // already disposed
-        }
-        if (playerRef.current === player) playerRef.current = null;
-      };
-    }
-
     el.src = src;
     if (autoPlay) {
-      el.play().catch(() => {
-        // Autoplay blocked: the play button is right there.
-      });
+      const play = el.play();
+      if (play && typeof play.catch === "function") {
+        play.catch(() => {
+          // Autoplay blocked: the play button is right there.
+        });
+      }
     }
+
+    const onError = () => {
+      if (triedRef.current) {
+        setStatus("error");
+        setError("The stream stopped before it could play. Try again, or switch instance.");
+        return;
+      }
+      triedRef.current = true;
+      setStatus("loading");
+      setSrc("");
+      setAttempt((n) => n + 1);
+    };
+    const onLoaded = () => setStatus("ready");
+
+    el.addEventListener("error", onError);
+    el.addEventListener("loadeddata", onLoaded);
     return () => {
+      el.removeEventListener("error", onError);
+      el.removeEventListener("loadeddata", onLoaded);
       try {
         el.pause();
       } catch {
         // ignore
       }
     };
-  }, [src, mode, autoPlay, video]);
+  }, [src, autoPlay]);
 
   useEffect(() => {
     if (!caption) {
@@ -207,36 +164,25 @@ export default function useTbtyPlayer({ video, instance, autoPlay = true }) {
     };
   }, []);
 
-  const setQuality = useCallback((value) => {
-    setQualityState(value);
-    const player = playerRef.current;
-    if (!player) return;
-    try {
-      if (value === "auto") {
-        player.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: true } } } });
-      } else {
-        player.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: false } } } });
-        player.setQualityFor("video", Number(value));
-      }
-    } catch {
-      // the instance refused the switch: stay on the current quality
-    }
+  const retry = useCallback(() => {
+    triedRef.current = false;
+    setAttempt((n) => n + 1);
   }, []);
 
   return {
     videoRef,
     status,
-    mode,
+    mode: "progressive",
     src,
     error,
-    streamInstance,
-    qualities,
-    quality,
-    setQuality,
+    streamInstance: streamInstance || instance || getActiveInstance(),
+    qualities: [],
+    quality: "auto",
+    setQuality: () => {},
     captions,
     caption,
     setCaption,
     cue,
-    retry: () => setAttempt((n) => n + 1),
+    retry,
   };
 }

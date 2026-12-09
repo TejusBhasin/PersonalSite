@@ -1,7 +1,16 @@
-// The interface typeface is a per-device choice: the chosen family is loaded on demand from
-// Google Fonts and written onto the two root font tokens, so every page follows it.
+// The interface typeface is a per-device choice. The default is the device's own system
+// font, so a first visit downloads no font at all; picking another family loads it on demand
+// from Google Fonts and writes it onto the two root font tokens, so every page follows it.
+
+const SYSTEM_STACK =
+  'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 export const TYPEFACES = [
+  {
+    id: "system",
+    label: "System",
+    stack: SYSTEM_STACK,
+  },
   {
     id: "montserrat",
     label: "Montserrat",
@@ -53,7 +62,7 @@ export const TYPEFACES = [
 ];
 
 const STORAGE_KEY = "app:typeface";
-const DEFAULT_ID = "montserrat";
+const DEFAULT_ID = "system";
 
 export function getStoredTypeface() {
   try {
@@ -65,6 +74,7 @@ export function getStoredTypeface() {
 }
 
 function ensureStylesheet(face) {
+  if (!face.google) return;
   const id = `typeface-${face.id}`;
   if (document.getElementById(id)) return;
   const link = document.createElement("link");
@@ -80,6 +90,7 @@ export function applyTypeface(id) {
   const root = document.documentElement;
   root.style.setProperty("--font-body", face.stack);
   root.style.setProperty("--font-heading", face.stack);
+  root.style.setProperty("--font-display", face.stack);
   try {
     window.localStorage.setItem(STORAGE_KEY, face.id);
   } catch {

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -5,51 +6,61 @@ import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-d
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PageNotFound from './lib/PageNotFound';
 import ServerError from './pages/ServerError';
-import Terms from './pages/Terms';
-import Privacy from './pages/Privacy';
 import useServerErrorMode from './hooks/useServerErrorMode';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import Login from './pages/Login';
-import Register from './pages/Register';
 import Home from './pages/Home';
 import Layout from './components/Layout';
-import ProjectDetail from './pages/ProjectDetail';
-import PhotoAlbum from './pages/PhotoAlbum';
-import Games from './pages/Games';
-import PlayGame from './pages/PlayGame';
-import Visits from './pages/Visits';
-import Devlog from './pages/Devlog';
-import Tools from './pages/Tools';
-import Tool from './pages/Tool';
 import VisitTracker from './components/VisitTracker';
 import ContentGuard from './components/ContentGuard';
-import Tbty from './pages/Tbty';
-import More from './pages/More';
-import AndMore from './pages/AndMore';
-import ScadLanding from './pages/scadman/ScadLanding';
-import ScadSignIn from './pages/scadman/ScadSignIn';
-import ScadLayout from './components/scadman/ScadLayout';
-import ScadHome from './pages/scadman/ScadHome';
-import ScadCreate from './pages/scadman/ScadCreate';
-import ScadProjects from './pages/scadman/ScadProjects';
-import ScadEditor from './pages/scadman/ScadEditor';
-import ScadLibrary from './pages/scadman/ScadLibrary';
-import ScadModel from './pages/scadman/ScadModel';
-import ScadSlice from './pages/scadman/ScadSlice';
-import ScadFavorites from './pages/scadman/ScadFavorites';
-import ScadSettings from './pages/scadman/ScadSettings';
-import Mp3nowApp from './pages/mp3now/Mp3nowApp';
-import AvgeekSite from './pages/avgeek/AvgeekSite';
+
+// Only the landing page ships in the opening download. Each other page is its own chunk,
+// fetched the first time it is opened, so three.js, Monaco, the music engine and the video
+// player stay off the wire until a visitor actually goes to those pages.
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+const PhotoAlbum = lazy(() => import('./pages/PhotoAlbum'));
+const Games = lazy(() => import('./pages/Games'));
+const PlayGame = lazy(() => import('./pages/PlayGame'));
+const Visits = lazy(() => import('./pages/Visits'));
+const Devlog = lazy(() => import('./pages/Devlog'));
+const Tools = lazy(() => import('./pages/Tools'));
+const Tool = lazy(() => import('./pages/Tool'));
+const Tbty = lazy(() => import('./pages/Tbty'));
+const More = lazy(() => import('./pages/More'));
+const AndMore = lazy(() => import('./pages/AndMore'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ScadLanding = lazy(() => import('./pages/scadman/ScadLanding'));
+const ScadSignIn = lazy(() => import('./pages/scadman/ScadSignIn'));
+const ScadLayout = lazy(() => import('./components/scadman/ScadLayout'));
+const ScadHome = lazy(() => import('./pages/scadman/ScadHome'));
+const ScadCreate = lazy(() => import('./pages/scadman/ScadCreate'));
+const ScadProjects = lazy(() => import('./pages/scadman/ScadProjects'));
+const ScadEditor = lazy(() => import('./pages/scadman/ScadEditor'));
+const ScadLibrary = lazy(() => import('./pages/scadman/ScadLibrary'));
+const ScadModel = lazy(() => import('./pages/scadman/ScadModel'));
+const ScadSlice = lazy(() => import('./pages/scadman/ScadSlice'));
+const ScadFavorites = lazy(() => import('./pages/scadman/ScadFavorites'));
+const ScadSettings = lazy(() => import('./pages/scadman/ScadSettings'));
+const Mp3nowApp = lazy(() => import('./pages/mp3now/Mp3nowApp'));
+const AvgeekSite = lazy(() => import('./pages/avgeek/AvgeekSite'));
 // Add page imports here
+
+const RouteFallback = () => (
+  <div className="flex min-h-[70vh] items-center justify-center bg-background">
+    <div className="h-7 w-7 animate-spin rounded-full border-2 border-muted border-t-foreground" />
+  </div>
+);
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-muted border-t-foreground rounded-full animate-spin" />
+      <div className="fixed inset-0 flex items-center justify-center bg-background">
+        <div className="w-7 h-7 border-2 border-muted border-t-foreground rounded-full animate-spin" />
       </div>
     );
   }
@@ -67,6 +78,7 @@ const AuthenticatedApp = () => {
     <>
     <ContentGuard />
     <VisitTracker>
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
@@ -110,6 +122,7 @@ const AuthenticatedApp = () => {
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </Suspense>
     </VisitTracker>
     </>
   );
@@ -122,11 +135,7 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          {errorMode === null ? (
-            <div className="fixed inset-0 flex items-center justify-center">
-              <div className="w-8 h-8 border-4 border-muted border-t-foreground rounded-full animate-spin" />
-            </div>
-          ) : errorMode === 1 ? (
+          {errorMode === 1 ? (
             <Routes>
               <Route path="*" element={<ServerError />} />
             </Routes>

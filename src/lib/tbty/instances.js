@@ -28,7 +28,7 @@ export const REPUTABLE = [
 ];
 
 const CACHE_KEY = "tbty_instance";
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 6000;
 const BATCH = 3;
 const MAX_CANDIDATES = 6;
 
@@ -154,18 +154,4 @@ export async function tbtyFetch(path, params = {}, opts = {}) {
   }
   if (data && typeof data === "object" && !data.error) return { data, instance: "proxy" };
   throw new Error(data?.error || "No instance could be reached.");
-}
-
-// Probes a DASH manifest on one instance, for the player.
-export async function probeDash(instance, videoId) {
-  if (!instance || !videoId || !/^https?:\/\//.test(instance)) return "";
-  const manifest = `${instance}/api/manifest/dash/id/${videoId}?local=true`;
-  try {
-    const res = await fetch(manifest, { signal: AbortSignal.timeout(9000) });
-    if (!res.ok) return "";
-    const xml = await res.text();
-    return xml.includes("<BaseURL>") ? manifest : "";
-  } catch {
-    return "";
-  }
 }

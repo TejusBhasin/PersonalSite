@@ -6,49 +6,93 @@
 @layer base {
   :root {
 
-    --accent: 240 100% 46.7%;
+    --background: 0 0% 0%;
 
-    --accent-foreground: 210 40% 98%;
+    --foreground: 0 0% 98%;
 
-    --background: 0 0% 100%;
+    --card: 0 0% 5%;
 
-    --border: 0 0% 12.5%;
+    --card-foreground: 0 0% 98%;
 
-    --card: 0 0% 100%;
+    --popover: 0 0% 6%;
 
-    --card-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 0 0% 98%;
 
-    --destructive: 0 84.2% 60.2%;
+    --primary: 0 0% 100%;
 
-    --destructive-foreground: 210 40% 98%;
+    --primary-foreground: 0 0% 0%;
 
-    --font-body: 'sans-serif', system-ui, sans-serif;
+    --secondary: 0 0% 9%;
 
-    --font-heading: 'Montserrat', system-ui, sans-serif;
+    --secondary-foreground: 0 0% 96%;
 
-    --foreground: 240 3% 19.4%;
+    --muted: 0 0% 12%;
 
-    --input: 214.3 31.8% 91.4%;
+    --muted-foreground: 0 0% 64%;
 
-    --muted: 0 0% 91%;
+    --accent: 0 0% 100%;
 
-    --muted-foreground: 222.2 84% 4.9%;
+    --accent-foreground: 0 0% 0%;
 
-    --popover: 0 0% 100%;
+    --destructive: 0 72% 51%;
 
-    --popover-foreground: 222.2 84% 4.9%;
+    --destructive-foreground: 0 0% 100%;
 
-    --primary: 240 3% 19.4%;
+    --border: 0 0% 17%;
 
-    --primary-foreground: 0 0% 100%;
+    --input: 0 0% 16%;
 
-    --radius: 0;
+    --ring: 0 0% 100%;
 
-    --ring: 240 100% 46.7%;
+    --radius: 0.25rem;
 
-    --secondary: 0 0% 94.1%;
+    --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    --secondary-foreground: 222.2 84% 4.9%;
+    --font-heading: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  }
+
+  .dark {
+
+    --background: 0 0% 0%;
+
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 5%;
+
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 6%;
+
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 100%;
+
+    --primary-foreground: 0 0% 0%;
+
+    --secondary: 0 0% 9%;
+
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 12%;
+
+    --muted-foreground: 0 0% 64%;
+
+    --accent: 0 0% 100%;
+
+    --accent-foreground: 0 0% 0%;
+
+    --destructive: 0 72% 51%;
+
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 17%;
+
+    --input: 0 0% 16%;
+
+    --ring: 0 0% 100%;
 
   }
 }
@@ -65,8 +109,80 @@
 }
 
 
-body { font-family: var(--font-body) !important; }
-h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading) !important; }
+html {
+  background-color: hsl(var(--background));
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading) !important;
+  letter-spacing: -0.025em;
+}
+
+/* Shared voice for the whole site. Big, tight, uppercase statements over a small
+   uppercase eyebrow, separated by hairlines: one look that every page inherits. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--foreground) / 0.24);
+  padding: 10px 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground));
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pill:hover {
+  background: hsl(var(--foreground));
+  border-color: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+
+.hairline {
+  height: 1px;
+  width: 100%;
+  background: hsl(var(--foreground) / 0.14);
+}
+
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.35);
+  padding-bottom: 3px;
+  transition: border-color 0.2s ease;
+}
+
+.link-underline:hover { border-color: hsl(var(--foreground)); }
 
 /* Content protection: no text selection, no image dragging */
 body {

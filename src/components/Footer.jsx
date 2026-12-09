@@ -1,10 +1,18 @@
-import { useState, useEffect } from "react";
-import { Phone, Mail, Linkedin, Download, Github, Link2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import LegalLinks from "@/components/LegalLinks";
 
-const LINK_ICONS = { link: Link2, github: Github, linkedin: Linkedin, mail: Mail, phone: Phone, download: Download };
+const LINKS = [
+  { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn", icon: Linkedin },
+  { href: "https://github.com/TejusBhasin", label: "GitHub", icon: Github },
+  { href: "mailto:tejusbhasin17@gmail.com", label: "Email", icon: Mail },
+  { href: "tel:9142676083", label: "Call / Text", icon: Phone },
+];
+
+const VCF =
+  "https://www.dropbox.com/scl/fi/vb09njziv6wd1blatztcc/Tejus-Bhasin.vcf?rlkey=syd87jms8g7hmpb8ii29a0q0u&st=a7qhdg09&dl=1";
 
 export default function Footer() {
   const texts = useSiteTexts();
@@ -17,111 +25,71 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-foreground text-background py-10 px-6 border-t border-border">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
-          {/* Brand */}
+    <footer className="border-t border-border bg-background px-5 py-14 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p
-              className="text-lg font-black tracking-widest uppercase text-background mb-1"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
+            <p className="display text-[clamp(1.9rem,9vw,4.5rem)] text-foreground">
               {texts?.brand_name ?? "Tejus Bhasin"}
             </p>
-            <p
-              className="text-xs tracking-widest uppercase text-background/60"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
-              {texts?.brand_status ?? "Horace Mann School · Class of 2032"}
-            </p>
+            <p className="eyebrow mt-5">{texts?.brand_status ?? "Horace Mann School · Class of 2032"}</p>
           </div>
 
-          {/* Links */}
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-            <a
-              href="tel:9142676083"
-              className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-background/70 hover:text-background transition-colors duration-200"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
-              <Phone className="w-3.5 h-3.5" />
-              Call/Text
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <a href="mailto:tejusbhasin17@gmail.com" className="link-underline text-base font-medium text-foreground sm:text-lg">
+              Get in touch
+              <ArrowUpRight className="h-4 w-4" />
             </a>
-            <a
-              href="https://www.linkedin.com/in/tejusbhasin/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-background/70 hover:text-background transition-colors duration-200"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
-              <Linkedin className="w-3.5 h-3.5" />
-              LinkedIn
-            </a>
-            <a
-              href="mailto:tejus_bhasin@horacemann.org"
-              className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-background/70 hover:text-background transition-colors duration-200"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
-              <Mail className="w-3.5 h-3.5" />
-              School Email
-            </a>
-            <a
-              href="mailto:tejusbhasin17@gmail.com"
-              className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-background/70 hover:text-background transition-colors duration-200"
-              style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-            >
-              <Mail className="w-3.5 h-3.5" />
-              Personal Email
-            </a>
-            {links.map((l) => {
-              const Icon = LINK_ICONS[l.icon] || Link2;
-              return (
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {LINKS.map((item) => (
                 <a
-                  key={l.id}
-                  href={l.url}
+                  key={item.label}
+                  href={item.href}
+                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                >
+                  <item.icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </a>
+              ))}
+              {links.map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-background/70 hover:text-background transition-colors duration-200"
-                  style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
+                  className="eyebrow transition-colors hover:text-foreground"
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  {l.label}
+                  {link.label}
                 </a>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-background/20 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p
-            className="text-xs text-background/40 tracking-widest"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            © {new Date().getFullYear()} Tejus Bhasin. All rights reserved.
+        <div className="hairline my-10" />
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="eyebrow">
+            © {new Date().getFullYear()} {texts?.brand_name ?? "Tejus Bhasin"}
           </p>
-          <a
-            href="https://www.dropbox.com/scl/fi/vb09njziv6wd1blatztcc/Tejus-Bhasin.vcf?rlkey=syd87jms8g7hmpb8ii29a0q0u&st=a7qhdg09&dl=1"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs font-semibold tracking-widest uppercase text-background/60 hover:text-background transition-colors duration-200"
-            style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-          >
-            <Download className="w-3.5 h-3.5" />
-            Save My Contact
-          </a>
+          <div className="flex flex-wrap items-center gap-6">
+            <a href={VCF} target="_blank" rel="noopener noreferrer" className="eyebrow transition-colors hover:text-foreground">
+              {texts?.contact_label_save ?? "Save My Contact"}
+            </a>
+            <a
+              href="https://github.com/TopGamerTJ-TJ/PersonalSite"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="eyebrow transition-colors hover:text-foreground"
+            >
+              Source
+            </a>
+            <LegalLinks className="justify-start" />
+          </div>
         </div>
 
-        <LegalLinks className="mt-6 justify-center text-blue-400" />
-
-        <a
-          href="https://github.com/TopGamerTJ-TJ/PersonalSite"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 flex flex-wrap items-center justify-center gap-1.5 border-t border-background/20 pt-4 text-[11px] tracking-widest uppercase text-background/60 hover:text-background transition-colors duration-200"
-          style={{ fontFamily: "'Montserrat', system-ui, sans-serif" }}
-        >
-          <Github className="w-3.5 h-3.5" />
-          This site is open source — view it on GitHub here
-        </a>
       </div>
     </footer>
   );

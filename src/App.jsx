@@ -46,6 +46,7 @@ const ScadFavorites = lazy(() => import('./pages/scadman/ScadFavorites'));
 const ScadSettings = lazy(() => import('./pages/scadman/ScadSettings'));
 const Mp3nowApp = lazy(() => import('./pages/mp3now/Mp3nowApp'));
 const AvgeekSite = lazy(() => import('./pages/avgeek/AvgeekSite'));
+const Rss = lazy(() => import('./pages/Rss'));
 // Add page imports here
 
 const RouteFallback = () => (
@@ -103,6 +104,7 @@ const AuthenticatedApp = () => {
       <Route path="/games/:slug" element={<PlayGame />} />
       <Route path="/mp3now" element={<Mp3nowApp />} />
       <Route path="/avgeek" element={<AvgeekSite />} />
+      <Route path="/rss" element={<Rss />} />
       <Route path="/scadman" element={<ScadLanding />} />
       <Route path="/scadman/login" element={<ScadSignIn />} />
       <Route element={<ScadLayout />}>

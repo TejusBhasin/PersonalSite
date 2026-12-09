@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import useSiteTexts from "@/hooks/useSiteTexts";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV = [
   { to: "/", label: "Home" },
+  { to: "/rss", label: "Feed" },
   { to: "/devlog", label: "Devlog" },
   { to: "/photo-album", label: "Gallery" },
   { to: "/tools", label: "Tools" },
@@ -39,7 +41,7 @@ export default function Header() {
           {texts?.brand_name ?? "Tejus Bhasin"}
         </Link>
 
-        <nav className="hidden items-center gap-7 sm:flex">
+        <nav className="hidden items-center gap-6 sm:flex">
           {NAV.map((item) => (
             <Link key={item.to} to={item.to} className="eyebrow transition-colors hover:text-foreground">
               {item.label}
@@ -56,6 +58,7 @@ export default function Header() {
               {item.label}
             </a>
           ))}
+          <ThemeToggle className="!h-9 !w-9" />
           <a href="mailto:tejusbhasin17@gmail.com" className="pill !px-5 !py-2 !text-[10.5px]">
             Contact
           </a>
@@ -75,9 +78,12 @@ export default function Header() {
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <div className="mt-4 flex items-center justify-between">
               <span className="eyebrow">Menu</span>
-              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <ThemeToggle className="!h-9 !w-9" />
+                <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
             <nav className="mt-10 flex flex-col">
               {NAV.map((item) => (

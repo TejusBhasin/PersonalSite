@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import useSiteTexts from "@/hooks/useSiteTexts";
@@ -75,6 +76,9 @@ export default function Footer() {
             © {new Date().getFullYear()} {texts?.brand_name ?? "Tejus Bhasin"}
           </p>
           <div className="flex flex-wrap items-center gap-6">
+            <Link to="/rss" className="eyebrow transition-colors hover:text-foreground">
+              The Feed
+            </Link>
             <a href={VCF} target="_blank" rel="noopener noreferrer" className="eyebrow transition-colors hover:text-foreground">
               {texts?.contact_label_save ?? "Save My Contact"}
             </a>

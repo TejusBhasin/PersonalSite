@@ -28,11 +28,23 @@
     }
     </script>
     <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="preconnect" href="https://media.base44.com" crossorigin>
     <link rel="preload" as="image" href="/portrait.jpg" fetchpriority="high">
+    <script>
+      (function () {
+        try {
+          var light = localStorage.getItem("tb_theme") === "light";
+          if (light) document.documentElement.classList.add("light");
+          document.documentElement.style.colorScheme = light ? "light" : "dark";
+        } catch (e) {}
+      })();
+    </script>
     <style>
-      html, body { background-color: #000000; color: #fafafa; }
+      html, body {
+        background-color: hsl(var(--background, 0 0% 0%));
+        color: hsl(var(--foreground, 0 0% 98%));
+      }
     </style>
   </head>
   <body class="EIlDfe">

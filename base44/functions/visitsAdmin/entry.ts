@@ -65,6 +65,51 @@ export default async function(req) {
       return Response.json({ ok: true });
     }
 
+    if (action === 'rssList') {
+      const page = await base44.asServiceRole.entities.RssFeed.list({ sort: 'sort_order', limit: 100 });
+      const feeds = Array.isArray(page) ? page : (page?.items || []);
+      return Response.json({ ok: true, feeds });
+    }
+
+    if (action === 'rssSave') {
+      const label = String(body?.label || '').trim().slice(0, 80);
+      const url = String(body?.url || '').trim().slice(0, 500);
+      if (!label) return Response.json({ error: 'A name is required' }, { status: 400 });
+      if (!/^https?:\/\//i.test(url)) {
+        return Response.json({ error: 'The feed URL must start with http:// or https://' }, { status: 400 });
+      }
+      const color = ['lime', 'cyan', 'magenta', 'orange', 'violet', 'blue'].includes(body?.color)
+        ? body.color
+        : 'cyan';
+      const payload = {
+        label,
+        url,
+        color,
+        category: String(body?.category || '').trim().slice(0, 60),
+        enabled: body?.enabled !== false,
+        sort_order: Number(body?.sort_order) || 0,
+      };
+      const id = typeof body?.id === 'string' ? body.id : '';
+      const feed = id
+        ? await base44.asServiceRole.entities.RssFeed.update(id, payload)
+        : await base44.asServiceRole.entities.RssFeed.create(payload);
+      return Response.json({ ok: true, feed });
+    }
+
+    if (action === 'rssToggle') {
+      const id = typeof body?.id === 'string' ? body.id : '';
+      if (!id) return Response.json({ error: 'id is required' }, { status: 400 });
+      await base44.asServiceRole.entities.RssFeed.update(id, { enabled: body?.enabled === true });
+      return Response.json({ ok: true });
+    }
+
+    if (action === 'rssDelete') {
+      const id = typeof body?.id === 'string' ? body.id : '';
+      if (!id) return Response.json({ error: 'id is required' }, { status: 400 });
+      await base44.asServiceRole.entities.RssFeed.delete(id);
+      return Response.json({ ok: true });
+    }
+
     if (action === 'banNetwork') {
       const ip = typeof body?.ip === 'string' ? body.ip.trim() : '';
       if (!ip) return Response.json({ error: 'ip is required' }, { status: 400 });

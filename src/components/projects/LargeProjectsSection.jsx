@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ExternalLink, ArrowRight, Github } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ProjectPreview from "@/components/projects/ProjectPreview";
+import { neonAt } from "@/lib/neon";
 
 const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
 
@@ -27,7 +28,7 @@ function ProjectCard({ project, index }) {
 
   return (
     <div
-      className="group bg-card/80 backdrop-blur-sm border border-border/60 rounded-xl overflow-hidden hover:-translate-y-2 hover:shadow-xl hover:border-foreground/30 transition-all duration-400 flex flex-col"
+      className={`neon neon-hover ${neonAt(index)} group bg-card/80 backdrop-blur-sm rounded-xl overflow-hidden flex flex-col`}
       style={{ animation: `cardReveal 0.8s ease-out ${index * 0.1}s both` }}
     >
       {project.embed_url ? (

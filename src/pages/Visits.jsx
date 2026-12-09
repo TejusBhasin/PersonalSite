@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Lock, MonitorSmartphone, ShieldBan } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { callAdmin } from "@/lib/adminApi";
+import FeedAdmin from "@/components/visits/FeedAdmin";
 
 const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
 const CODE_KEY = "tb_visits_code";
-
-async function callAdmin(code, payload) {
-  const res = await base44.functions.invoke("visitsAdmin", { code, ...payload });
-  const data = res?.data ?? res;
-  if (!data || data.error) throw new Error(data?.error || "Request failed");
-  return data;
-}
 
 export default function Visits() {
   const [code, setCode] = useState("");
@@ -235,6 +229,8 @@ export default function Visits() {
             </div>
           </>
         )}
+
+        <FeedAdmin code={code} />
       </div>
     </main>
   );

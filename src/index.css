@@ -853,3 +853,111 @@ img { -webkit-user-drag: none; }
   -webkit-appearance: none; width: 12px; height: 12px; border-radius: 999px; background: var(--tb-accent);
 }
 .tb-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 999px; background: var(--tb-accent); }
+
+/* ============================================================
+   Light mode, neon accents, marquee
+   ============================================================ */
+
+/* Dark stays the default (declared in :root above). Light mode is one class on <html> that
+   swaps every token, so each page flips without knowing it exists. */
+.light {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 4%;
+  --primary: 0 0% 4%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 8%;
+  --muted: 0 0% 93%;
+  --muted-foreground: 0 0% 34%;
+  --accent: 0 0% 4%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 82%;
+  --input: 0 0% 88%;
+  --ring: 0 0% 4%;
+  color-scheme: light;
+}
+
+:root {
+  --neon-lime: #b6f000;
+  --neon-cyan: #22d3ee;
+  --neon-magenta: #ff2d92;
+  --neon-orange: #ff7a18;
+  --neon-violet: #a259ff;
+  --neon-blue: #3b82f6;
+}
+
+.light {
+  --neon-lime: #5c8a00;
+  --neon-cyan: #0b8ba6;
+  --neon-magenta: #d1006e;
+  --neon-orange: #c24a00;
+  --neon-violet: #6d28d9;
+  --neon-blue: #1d4ed8;
+}
+
+/* A border in one of the six accents. The variable is what .neon-1 .. .neon-6 set. */
+.neon {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--neon, hsl(var(--border)));
+}
+
+.neon:hover {
+  border-color: var(--neon, hsl(var(--foreground)));
+}
+
+.neon-1 { --neon: var(--neon-lime); }
+.neon-2 { --neon: var(--neon-cyan); }
+.neon-3 { --neon: var(--neon-magenta); }
+.neon-4 { --neon: var(--neon-orange); }
+.neon-5 { --neon: var(--neon-violet); }
+.neon-6 { --neon: var(--neon-blue); }
+
+.neon-hover {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.neon-hover:hover {
+  box-shadow: 0 0 0 1px var(--neon), 0 0 30px -10px var(--neon);
+  transform: translateY(-2px);
+}
+
+.tneon-1 { color: var(--neon-lime); }
+.tneon-2 { color: var(--neon-cyan); }
+.tneon-3 { color: var(--neon-magenta); }
+.tneon-4 { color: var(--neon-orange); }
+.tneon-5 { color: var(--neon-violet); }
+.tneon-6 { color: var(--neon-blue); }
+
+.bgneon-1 { background-color: var(--neon-lime); }
+.bgneon-2 { background-color: var(--neon-cyan); }
+.bgneon-3 { background-color: var(--neon-magenta); }
+.bgneon-4 { background-color: var(--neon-orange); }
+.bgneon-5 { background-color: var(--neon-violet); }
+.bgneon-6 { background-color: var(--neon-blue); }
+
+@keyframes marqueeX {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeX var(--marquee-duration, 46s) linear infinite;
+}
+
+.marquee-rev { animation-direction: reverse; }
+
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none !important; }
+}

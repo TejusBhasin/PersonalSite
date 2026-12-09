@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Github, Linkedin, Mail, Phone } from "lucide-react";
+import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import LegalLinks from "@/components/LegalLinks";
@@ -37,10 +37,6 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <a href="mailto:tejusbhasin17@gmail.com" className="link-underline text-base font-medium text-foreground sm:text-lg">
-              Get in touch
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {LINKS.map((item) => (
                 <a

@@ -11,6 +11,7 @@ import DebateAwardsCard from "@/components/awards/DebateAwardsCard";
 import ScrollProgress from "@/components/home/ScrollProgress";
 import Marquee from "@/components/home/Marquee";
 import FeedStrip from "@/components/home/FeedStrip";
+import AboutPanel from "@/components/home/AboutPanel";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import { neonAt } from "@/lib/neon";
 
@@ -176,7 +177,7 @@ function AboutSection({ texts }) {
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
       <SectionHead title={texts.about_heading} />
       <div className="grid gap-8 lg:grid-cols-[0.6fr_1fr] lg:gap-16">
-        <p className="eyebrow lg:sticky lg:top-24 lg:self-start lg:pt-1">Profile</p>
+        <AboutPanel status={texts.brand_status} interests={INTERESTS} />
         <div className="space-y-5 text-[15px] leading-[1.85] text-foreground/85 sm:text-base">
           <p>{texts.about_p1}</p>
           <p>{texts.about_p2}</p>

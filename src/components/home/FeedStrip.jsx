@@ -1,14 +1,35 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import useRssFeed from "@/hooks/useRssFeed";
 import FeedItem from "@/components/rss/FeedItem";
 
 export default function FeedStrip() {
+  const node = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  // The sources are only pulled once the strip is actually scrolled into view, so a visitor who
+  // never reaches the bottom of the page never triggers a round of feed requests.
+  useEffect(() => {
+    if (!node.current || inView) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(node.current);
+    return () => observer.disconnect();
+  }, [inView]);
+
   // Enough for a full pass over every source plus a few repeats, so no feed is ever missing here.
-  const { items, feeds, loading, error } = useRssFeed(8);
+  const { items, feeds, loading, error } = useRssFeed(8, { enabled: inView });
 
   return (
-    <section className="border-t border-border bg-secondary/30">
+    <section ref={node} className="border-t border-border bg-secondary/30">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-10 lg:grid-cols-[0.62fr_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">

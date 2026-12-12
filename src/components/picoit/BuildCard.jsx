@@ -2,6 +2,14 @@ import { useState } from "react";
 import { Check, Copy, Download, FolderDown } from "lucide-react";
 import { downloadKit } from "@/lib/picoit/kit";
 
+const OS_LABEL = {
+  windows: "Windows",
+  macos: "MacOS",
+  linux: "Linux",
+  chromeos: "ChromeOS",
+  any: "AnyOS",
+};
+
 export default function BuildCard({ result, board, os }) {
   const files = result.files || [];
   const [active, setActive] = useState(0);
@@ -44,27 +52,15 @@ export default function BuildCard({ result, board, os }) {
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border bg-card">
       <div className="border-b border-border p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[14px] font-semibold text-foreground">{result.title}</h3>
-            <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-              {result.payload_type}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={pack}
-            disabled={packing || !board}
-            className="inline-flex items-center gap-1.5 rounded-md border border-foreground bg-foreground px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-background transition-opacity hover:opacity-85 disabled:opacity-50"
-          >
-            <FolderDown className="h-3.5 w-3.5" />
-            {packing ? "Packing…" : "Download kit"}
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[14px] font-semibold text-foreground">{result.title}</h3>
+          <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+            {result.payload_type}
+          </span>
         </div>
         {result.summary && (
           <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{result.summary}</p>
         )}
-        {kitError && <p className="mt-2 text-[11px] text-destructive">{kitError}</p>}
       </div>
 
       {files.length > 1 && (
@@ -127,6 +123,23 @@ export default function BuildCard({ result, board, os }) {
           ))}
         </div>
       )}
+
+      <div className="border-t border-border p-4">
+        <button
+          type="button"
+          onClick={pack}
+          disabled={packing || !board}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-foreground bg-foreground px-4 py-3 text-[10.5px] font-bold uppercase tracking-[0.14em] text-background transition-opacity hover:opacity-85 disabled:opacity-50"
+        >
+          <FolderDown className="h-4 w-4" />
+          {packing ? "Packing the kit…" : "Download full kit + instructions"}
+        </button>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          One folder, everything needed: the nuke UF2, CircuitPython for the {board?.name ?? "board"},
+          this code, lib/adafruit_hid, and step-by-step instructions for {OS_LABEL[os] || "AnyOS"}.
+        </p>
+        {kitError && <p className="mt-2 text-[11px] text-destructive">{kitError}</p>}
+      </div>
     </div>
   );
 }

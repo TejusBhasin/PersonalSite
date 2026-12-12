@@ -18,7 +18,7 @@ export default function PicoChat({ messages, busy, onSend, board, os }) {
     onSend(text);
   };
 
-  const presets = PRESETS.filter((preset) => !preset.wifi || board.wifi);
+  const presets = PRESETS;
 
   return (
     <div className="flex min-h-[600px] flex-col rounded-lg border border-border bg-card/40">

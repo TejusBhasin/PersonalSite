@@ -1,10 +1,9 @@
-import { Wifi, Terminal, FileCog } from "lucide-react";
-import PayloadExplainer from "./PayloadExplainer";
+import { Terminal, FileCode2 } from "lucide-react";
 
 const PICKS = [
   {
     name: "Board",
-    what: "The Pico you actually own. The W boards can join WiFi; the plain ones type over USB only.",
+    what: "The Pico you actually own. Every board types over USB; nothing here needs WiFi.",
     put: "The exact model printed on the board, e.g. Pico 2 W.",
   },
   {
@@ -15,62 +14,74 @@ const PICKS = [
   {
     name: "What it should do",
     what: "The request box at the bottom right: plain English, one job per build.",
-    put: "Wait 3 seconds, open Notepad, type three lines, press Enter.",
+    put: "Wait 3 seconds, open Notepad, type three lines, press Enter, repeat every 10 seconds.",
   },
 ];
 
-const SETTINGS_FIELDS = [
+const FIELDS = [
   {
-    key: "CIRCUITPY_WIFI_SSID",
-    what: "Your WiFi network name.",
-    put: "Exactly as it is spelled, case included. The Pico W radio is 2.4 GHz only, so a 5 GHz-only network never appears.",
+    key: "PAYLOAD",
+    what: "The exact text the board types, baked into the file.",
+    put: 'Put your own sentence in the quotes. Use \\n inside the string for a new line.',
   },
   {
-    key: "CIRCUITPY_WIFI_PASSWORD",
-    what: "That network's password.",
-    put: 'Leave "" for an open network.',
+    key: "PRESS_ENTER",
+    what: "Whether Enter is pressed after the text.",
+    put: "True or False.",
   },
   {
-    key: "PICOIT_PAYLOAD_URL",
-    what: "The payload URL: the full address the board fetches to receive its next commands.",
-    put: "https://your-server.example/api/next-command \u2014 a real https:// endpoint that answers with JSON. Not a web page you open in a browser.",
+    key: "TYPE_DELAY",
+    what: "How long each key is held down.",
+    put: "0.02 is the safe default. Shorten it and keys start dropping.",
   },
   {
-    key: "PICOIT_AUTH_TOKEN",
-    what: "Optional shared secret for that endpoint.",
-    put: 'Sent as "Authorization: Bearer <token>". Leave "" on a trusted local network.',
+    key: "KEY_GAP",
+    what: "The pause between one character and the next.",
+    put: "0.02 to start. Raise it if the target app misses letters.",
   },
   {
-    key: "PICOIT_POLL_SECONDS",
-    what: "How often the board asks for new commands.",
-    put: "10 is a sane default; 2 to 5 if you want it responsive.",
+    key: "REPEAT_DELAY",
+    what: "How long it waits before typing the payload again.",
+    put: "10.0 for a ten second cycle.",
+  },
+  {
+    key: "REPEAT_COUNT",
+    what: "How many passes to type before it stops.",
+    put: "0 repeats forever; 1 types once and stops.",
+  },
+  {
+    key: "HOTKEY",
+    what: "Optional shortcut pressed before the text, for builds that open an app first.",
+    put: "Only appears when the build needs it, e.g. [Keycode.WINDOWS, Keycode.R].",
   },
 ];
 
-const TOML = `# CIRCUITPY/settings.toml - values in quotes, no trailing commas
-CIRCUITPY_WIFI_SSID = "my-network"
-CIRCUITPY_WIFI_PASSWORD = "my-password"
-PICOIT_PAYLOAD_URL = "https://your-server.example/api/next-command"
-PICOIT_AUTH_TOKEN = ""
-PICOIT_POLL_SECONDS = "10"`;
+const CODE = `# PicoIt - authorized testing on hardware you own.
+# ---- EDIT THESE ----
+PAYLOAD = "Hello from the Pico"
+PRESS_ENTER = True
+TYPE_DELAY = 0.02
+KEY_GAP = 0.02
+REPEAT_DELAY = 10.0
+REPEAT_COUNT = 0`;
 
 const CONNECT = [
   "Flash the nuke UF2, then CircuitPython, using the steps on the left. The drive comes back as CIRCUITPY.",
-  "Copy code.py and settings.toml to the root of CIRCUITPY. Put adafruit_hid in CIRCUITPY/lib. WiFi needs no extra library: it uses what CircuitPython ships with.",
-  "Open settings.toml, fill in your WiFi name, password and payload URL, and save. The board reloads itself on save.",
-  "Watch the serial console (Thonny, or screen /dev/tty.usbmodem* 115200) until it prints that WiFi is connected and shows the IP.",
-  "Unplug it, plug it into the target machine. It enumerates as a USB keyboard and starts code.py on boot.",
+  "Copy code.py to the root of CIRCUITPY. Put adafruit_hid in CIRCUITPY/lib. No other library is needed and nothing is downloaded.",
+  "Open code.py and edit the block at the top: PAYLOAD, PRESS_ENTER, the delays and REPEAT_COUNT. Save, and the board reloads itself.",
+  "Eject the drive, then unplug the board.",
+  "Plug it into the target machine with the window you want it to type into already focused. It enumerates as a USB keyboard and starts code.py on boot.",
 ];
 
-export default function FieldGuide({ board }) {
+export default function FieldGuide() {
   return (
     <section className="mt-8 rounded-lg border border-border bg-card">
       <div className="border-b border-border p-5">
         <p className="eyebrow">Fields, explained</p>
         <h2 className="display mt-3 text-2xl text-foreground sm:text-3xl">What each box wants</h2>
         <p className="mt-3 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
-          Three choices here, then a few values you type onto the board. Nothing is sent anywhere: the
-          board does the work, and every value below lives in a plain text file on its own drive.
+          Three choices here, then a few values at the top of code.py. Everything is offline: the
+          payload is written into the file, so the board needs no WiFi, no server and no URL.
         </p>
       </div>
 
@@ -96,38 +107,26 @@ export default function FieldGuide({ board }) {
 
         <div className="bg-card p-5">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground">
-            <FileCog className="h-3.5 w-3.5" />
-            settings.toml on the board
+            <FileCode2 className="h-3.5 w-3.5" />
+            Fields at the top of code.py
           </p>
-          {board?.wifi ? (
-            <>
-              <dl className="mt-4 space-y-4">
-                {SETTINGS_FIELDS.map((field) => (
-                  <div key={field.key}>
-                    <dt className="font-mono text-[11.5px] text-foreground">{field.key}</dt>
-                    <dd className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">{field.what}</dd>
-                    <dd className="mt-1 text-[11.5px] leading-relaxed text-foreground/70">
-                      <span className="text-muted-foreground">Put: </span>
-                      {field.put}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <pre className="tb-scroll mt-4 select-text overflow-auto rounded border border-border bg-background p-3 font-mono text-[10.5px] leading-[1.7] text-foreground/85">
-                {TOML}
-              </pre>
-            </>
-          ) : (
-            <p className="mt-4 flex items-start gap-2 text-[11.5px] leading-relaxed text-muted-foreground">
-              <Wifi className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              The {board?.name ?? "selected board"} has no radio, so there is no settings.toml and no
-              payload URL: it types over USB only. Pick a Pico W or Pico 2 W for the remote interface.
-            </p>
-          )}
+          <dl className="mt-4 space-y-4">
+            {FIELDS.map((field) => (
+              <div key={field.key}>
+                <dt className="font-mono text-[11.5px] text-foreground">{field.key}</dt>
+                <dd className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">{field.what}</dd>
+                <dd className="mt-1 text-[11.5px] leading-relaxed text-foreground/70">
+                  <span className="text-muted-foreground">Put: </span>
+                  {field.put}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <pre className="tb-scroll mt-4 select-text overflow-auto rounded border border-border bg-background p-3 font-mono text-[10.5px] leading-[1.7] text-foreground/85">
+            {CODE}
+          </pre>
         </div>
       </div>
-
-      {board?.wifi && <PayloadExplainer />}
 
       <div className="border-t border-border p-5">
         <p className="eyebrow">How to connect</p>
@@ -142,8 +141,8 @@ export default function FieldGuide({ board }) {
           ))}
         </ol>
         <p className="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
-          Nothing in settings.toml is secret to the board: it is readable over USB. Use a token you can
-          revoke, and keep the board on a network you control.
+          Nothing leaves the board: code.py holds the whole payload, so a build keeps working on a
+          machine with no network at all.
         </p>
       </div>
     </section>

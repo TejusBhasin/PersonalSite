@@ -74,8 +74,8 @@ export default function PicoIt() {
           <h1 className="display mt-4 text-[clamp(2.4rem,7vw,4.5rem)] text-foreground">PicoIt</h1>
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground sm:text-[15px]">
             Pick your board, pick the machine it plugs into, then describe the job. PicoIt writes the
-            CircuitPython that runs on boot: keystroke payloads first, plus keylogging and WiFi work on
-            the wireless boards.
+            CircuitPython that runs on boot: the payload sits inside code.py with every timing knob at
+            the top, so it works offline with no WiFi, no server and no URL.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="pill cursor-default !px-4 !py-2 text-[10px]">

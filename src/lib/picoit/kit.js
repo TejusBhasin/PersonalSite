@@ -41,14 +41,9 @@ const stepThree = (result) => `STEP 3 - THE PAYLOAD
 Everything that runs on the board.
 
 1. Open the CIRCUITPY drive.
-2. Copy code.py (and settings.toml, if it is here) to the root of the drive.
+2. Copy code.py to the root of the drive.
 3. Copy the adafruit_hid folder into CIRCUITPY/lib so the path reads lib/adafruit_hid/
-4. If settings.toml is here, fill in the values before unplugging:
-     CIRCUITPY_WIFI_SSID      your WiFi name (2.4 GHz only on the Pico W)
-     CIRCUITPY_WIFI_PASSWORD  the WiFi password, "" for an open network
-     PICOIT_PAYLOAD_URL       full https:// address the board fetches for its next commands
-     PICOIT_AUTH_TOKEN        optional shared secret, sent as Authorization: Bearer ...
-     PICOIT_POLL_SECONDS      how often it asks for new commands
+4. Open code.py to change the payload or the timings: every knob sits in the EDIT THESE block at the top.
 5. Eject the drive, then unplug the board.
 
 Build: ${result.title}
@@ -62,7 +57,7 @@ Built ${new Date().toLocaleString()}
 WHAT IS IN THIS FOLDER
   Step 1 - Nuke/            universal_flash_nuke.uf2
   Step 2 - CircuitPython/   the CircuitPython firmware for the ${board.name}
-  Step 3 - Code/            code.py, settings.toml (when used), lib/adafruit_hid
+  Step 3 - Code/            code.py, lib/adafruit_hid
 
 Do the steps in order. Each folder has its own short instructions too.
 
@@ -74,17 +69,20 @@ STEP 2 - CIRCUITPYTHON
   The drive comes back as CIRCUITPY.
 
 STEP 3 - THE CODE
-  Copy code.py (and settings.toml) to the root of CIRCUITPY.
+  Copy code.py to the root of CIRCUITPY.
   Copy the adafruit_hid folder into CIRCUITPY/lib/
-  Fill in settings.toml if there is one, eject, and unplug.
+  Edit the EDIT THESE block at the top of code.py for the payload and timings, then eject.
 
-SETTINGS.TOML (only when the build uses WiFi)
-  CIRCUITPY_WIFI_SSID       your WiFi name. The Pico W radio is 2.4 GHz only.
-  CIRCUITPY_WIFI_PASSWORD   the WiFi password, "" for an open network.
-  PICOIT_PAYLOAD_URL        the payload URL: the full https:// address the board fetches for
-                            its next commands. It must answer with JSON, not a web page.
-  PICOIT_AUTH_TOKEN         optional shared secret, sent as "Authorization: Bearer <token>".
-  PICOIT_POLL_SECONDS       how often the board asks for new commands, e.g. 10.
+THE FIELDS IN CODE.PY
+  PAYLOAD        the text the board types. Use \\n inside the string for a new line.
+  PRESS_ENTER    True to press Enter after the text.
+  TYPE_DELAY     seconds each key is held down, 0.02 by default.
+  KEY_GAP        seconds between keystrokes, 0.02 by default.
+  REPEAT_DELAY   seconds to wait before typing again.
+  REPEAT_COUNT   how many passes to type; 0 repeats forever.
+  HOTKEY         optional shortcut pressed first, only present when the build needs one.
+
+  Nothing is fetched: the payload lives in the file, so the board works with no network.
 
 RUN IT
   Plug the board into the ${osLabel} machine. It mounts as a USB keyboard and runs

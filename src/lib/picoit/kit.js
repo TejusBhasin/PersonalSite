@@ -9,6 +9,9 @@ const OS_FOLDER = {
   any: "AnyOS",
 };
 
+const hasSettings = (result) =>
+  (result.files || []).some((file) => /(^|\/)settings\.toml$/i.test(file.path));
+
 const binary = async (url) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not fetch ${url.split("/").pop()}`);
@@ -41,10 +44,16 @@ const stepThree = (result) => `STEP 3 - THE PAYLOAD
 Everything that runs on the board.
 
 1. Open the CIRCUITPY drive.
-2. Copy code.py to the root of the drive.
+2. Copy code.py (and settings.toml, if it is here) to the root of the drive.
 3. Copy the adafruit_hid folder into CIRCUITPY/lib so the path reads lib/adafruit_hid/
 4. Open code.py to change the payload or the timings: every knob sits in the EDIT THESE block at the top.
-5. Eject the drive, then unplug the board.
+${hasSettings(result) ? `5. Fill in settings.toml before unplugging:
+     CIRCUITPY_WIFI_SSID      your WiFi name (2.4 GHz only on the Pico W)
+     CIRCUITPY_WIFI_PASSWORD  the WiFi password, "" for an open network
+     PICOIT_PAYLOAD_URL       full https:// address the board fetches for its next commands
+     PICOIT_AUTH_TOKEN        optional shared secret, sent as Authorization: Bearer ...
+     PICOIT_POLL_SECONDS      how often it asks for new commands
+6. Eject the drive, then unplug the board.` : "5. Eject the drive, then unplug the board."}
 
 Build: ${result.title}
 ${result.summary || ""}
@@ -57,7 +66,7 @@ Built ${new Date().toLocaleString()}
 WHAT IS IN THIS FOLDER
   Step 1 - Nuke/            universal_flash_nuke.uf2
   Step 2 - CircuitPython/   the CircuitPython firmware for the ${board.name}
-  Step 3 - Code/            code.py, lib/adafruit_hid
+  Step 3 - Code/            code.py${hasSettings(result) ? ", settings.toml" : ""}, lib/adafruit_hid
 
 Do the steps in order. Each folder has its own short instructions too.
 
@@ -69,9 +78,11 @@ STEP 2 - CIRCUITPYTHON
   The drive comes back as CIRCUITPY.
 
 STEP 3 - THE CODE
-  Copy code.py to the root of CIRCUITPY.
+  Copy code.py${hasSettings(result) ? " (and settings.toml)" : ""} to the root of CIRCUITPY.
   Copy the adafruit_hid folder into CIRCUITPY/lib/
-  Edit the EDIT THESE block at the top of code.py for the payload and timings, then eject.
+${hasSettings(result)
+    ? "  Fill in settings.toml for WiFi and the payload URL, then eject."
+    : "  Edit the EDIT THESE block at the top of code.py for the payload and timings, then eject."}
 
 THE FIELDS IN CODE.PY
   PAYLOAD        the text the board types. Use \\n inside the string for a new line.
@@ -81,8 +92,19 @@ THE FIELDS IN CODE.PY
   REPEAT_DELAY   seconds to wait before typing again.
   REPEAT_COUNT   how many passes to type; 0 repeats forever.
   HOTKEY         optional shortcut pressed first, only present when the build needs one.
-
+${hasSettings(result)
+    ? `
+SETTINGS.TOML (WiFi remote build)
+  CIRCUITPY_WIFI_SSID       your WiFi name. The Pico W radio is 2.4 GHz only.
+  CIRCUITPY_WIFI_PASSWORD   the WiFi password, "" for an open network.
+  PICOIT_PAYLOAD_URL        the payload URL: the full https:// address the board fetches for
+                            its next commands. It must answer with JSON, not a web page.
+  PICOIT_AUTH_TOKEN         optional shared secret, sent as "Authorization: Bearer <token>".
+  PICOIT_POLL_SECONDS       how often the board asks for new commands, e.g. 10.
+`
+    : `
   Nothing is fetched: the payload lives in the file, so the board works with no network.
+`}
 
 RUN IT
   Plug the board into the ${osLabel} machine. It mounts as a USB keyboard and runs

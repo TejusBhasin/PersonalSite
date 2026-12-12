@@ -3,7 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { PRESETS } from "@/lib/picoit/presets";
 import BuildCard from "./BuildCard";
 
-export default function PicoChat({ messages, busy, onSend, board, os }) {
+export default function PicoChat({ messages, busy, onSend, board, os, mode }) {
   const [draft, setDraft] = useState("");
   const bottom = useRef(null);
 
@@ -18,7 +18,7 @@ export default function PicoChat({ messages, busy, onSend, board, os }) {
     onSend(text);
   };
 
-  const presets = PRESETS;
+  const presets = PRESETS.filter((preset) => !preset.wifi || (board.wifi && mode === "online"));
 
   return (
     <div className="flex min-h-[600px] flex-col rounded-lg border border-border bg-card/40">

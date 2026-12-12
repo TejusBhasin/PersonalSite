@@ -4,6 +4,7 @@ import { ArrowLeft, Cpu, Radio, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { findBoard } from "@/lib/picoit/boards";
 import BoardPicker from "@/components/picoit/BoardPicker";
+import BuildMode from "@/components/picoit/BuildMode";
 import OsTargets from "@/components/picoit/OsTargets";
 import PicoChat from "@/components/picoit/PicoChat";
 import FlashSteps from "@/components/picoit/FlashSteps";
@@ -11,11 +12,17 @@ import FieldGuide from "@/components/picoit/FieldGuide";
 
 export default function PicoIt() {
   const [boardId, setBoardId] = useState("pico2-w");
+  const [mode, setMode] = useState("offline");
   const [os, setOs] = useState("windows");
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
 
   const board = findBoard(boardId);
+
+  const chooseBoard = (id) => {
+    setBoardId(id);
+    if (!findBoard(id).wifi) setMode("offline");
+  };
 
   const generate = async (text) => {
     const request = text.trim();
@@ -30,6 +37,7 @@ export default function PicoIt() {
     try {
       const response = await base44.functions.invoke("picoBuild", {
         board: board.id,
+        mode,
         os,
         request,
         history,
@@ -73,9 +81,9 @@ export default function PicoIt() {
           <p className="eyebrow">Raspberry Pi Pico · CircuitPython</p>
           <h1 className="display mt-4 text-[clamp(2.4rem,7vw,4.5rem)] text-foreground">PicoIt</h1>
           <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground sm:text-[15px]">
-            Pick your board, pick the machine it plugs into, then describe the job. PicoIt writes the
-            CircuitPython that runs on boot: the payload sits inside code.py with every timing knob at
-            the top, so it works offline with no WiFi, no server and no URL.
+            Pick a build type, your board and the machine it plugs into, then describe the job. PicoIt
+            writes the CircuitPython that runs on boot: an offline payload baked into code.py with every
+            timing knob at the top, or a WiFi build that fetches its payload from a URL.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="pill cursor-default !px-4 !py-2 text-[10px]">
@@ -91,7 +99,8 @@ export default function PicoIt() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-8">
           <div className="space-y-4">
-            <BoardPicker value={boardId} onChange={setBoardId} />
+            <BuildMode value={mode} onChange={setMode} board={board} />
+            <BoardPicker value={boardId} onChange={chooseBoard} />
             <OsTargets value={os} onChange={setOs} />
             <FlashSteps board={board} />
           </div>
@@ -102,6 +111,7 @@ export default function PicoIt() {
             onSend={generate}
             board={board}
             os={os}
+            mode={mode}
           />
         </div>
 

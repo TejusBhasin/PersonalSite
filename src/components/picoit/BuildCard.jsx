@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Check, Copy, Download, FolderDown } from "lucide-react";
 import { downloadKit } from "@/lib/picoit/kit";
+import { readSettings, saveSettings, withSavedSettings, writeSetting } from "@/lib/picoit/settings";
+import SettingsFill from "./SettingsFill";
 
 const OS_LABEL = {
   windows: "Windows",
@@ -11,7 +13,11 @@ const OS_LABEL = {
 };
 
 export default function BuildCard({ result, board, os }) {
-  const files = result.files || [];
+  const [files, setFiles] = useState(() =>
+    (result.files || []).map((entry) =>
+      entry.path === "settings.toml" ? { ...entry, content: withSavedSettings(entry.content) } : entry
+    )
+  );
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
   const [packing, setPacking] = useState(false);
@@ -35,6 +41,19 @@ export default function BuildCard({ result, board, os }) {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const updateSetting = (key, value) => {
+    setFiles((prev) =>
+      prev.map((entry) => {
+        if (entry.path !== "settings.toml") return entry;
+        const content = writeSetting(entry.content, key, value);
+        saveSettings(readSettings(content));
+        return { ...entry, content };
+      })
+    );
+  };
+
+  const settingsFile = files.find((entry) => entry.path === "settings.toml");
 
   const pack = async () => {
     if (!board) return;
@@ -62,6 +81,10 @@ export default function BuildCard({ result, board, os }) {
           <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{result.summary}</p>
         )}
       </div>
+
+      {settingsFile && (
+        <SettingsFill content={settingsFile.content} onChange={updateSetting} />
+      )}
 
       {files.length > 1 && (
         <div className="flex flex-wrap gap-1 border-b border-border bg-secondary/40 px-2 py-2">

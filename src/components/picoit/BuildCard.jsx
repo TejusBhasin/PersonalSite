@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, FolderDown } from "lucide-react";
+import { downloadKit } from "@/lib/picoit/kit";
 
-export default function BuildCard({ result }) {
+export default function BuildCard({ result, board, os }) {
   const files = result.files || [];
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [packing, setPacking] = useState(false);
+  const [kitError, setKitError] = useState("");
   const file = files[Math.min(active, files.length - 1)];
 
   const copy = async () => {
@@ -25,18 +28,43 @@ export default function BuildCard({ result }) {
     URL.revokeObjectURL(url);
   };
 
+  const pack = async () => {
+    if (!board) return;
+    setKitError("");
+    setPacking(true);
+    try {
+      await downloadKit({ board, os, result });
+    } catch (error) {
+      setKitError(error.message || "The kit could not be packed.");
+    } finally {
+      setPacking(false);
+    }
+  };
+
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border bg-card">
       <div className="border-b border-border p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-[14px] font-semibold text-foreground">{result.title}</h3>
-          <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {result.payload_type}
-          </span>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-[14px] font-semibold text-foreground">{result.title}</h3>
+            <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              {result.payload_type}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={pack}
+            disabled={packing || !board}
+            className="inline-flex items-center gap-1.5 rounded-md border border-foreground bg-foreground px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-background transition-opacity hover:opacity-85 disabled:opacity-50"
+          >
+            <FolderDown className="h-3.5 w-3.5" />
+            {packing ? "Packing…" : "Download kit"}
+          </button>
         </div>
         {result.summary && (
           <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{result.summary}</p>
         )}
+        {kitError && <p className="mt-2 text-[11px] text-destructive">{kitError}</p>}
       </div>
 
       {files.length > 1 && (

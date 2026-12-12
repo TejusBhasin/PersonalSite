@@ -4,7 +4,7 @@ import { ArrowUp, Lock } from "lucide-react";
 import { PRESETS } from "@/lib/picoit/presets";
 import BuildCard from "./BuildCard";
 
-export default function PicoChat({ messages, busy, onSend, signedIn, checkingAuth, board }) {
+export default function PicoChat({ messages, busy, onSend, signedIn, checkingAuth, board, os }) {
   const [draft, setDraft] = useState("");
   const bottom = useRef(null);
 
@@ -66,7 +66,7 @@ export default function PicoChat({ messages, busy, onSend, signedIn, checkingAut
           ) : (
             <div key={index}>
               {message.result ? (
-                <BuildCard result={message.result} />
+                <BuildCard result={message.result} board={board} os={os} />
               ) : (
                 <p className={`text-[12.5px] leading-relaxed ${message.failed ? "text-destructive" : "text-muted-foreground"}`}>
                   {message.text}

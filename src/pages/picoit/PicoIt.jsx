@@ -107,6 +107,7 @@ export default function PicoIt() {
             signedIn={user === null ? false : true}
             checkingAuth={user === undefined}
             board={board}
+            os={os}
           />
         </div>
 

@@ -1,4 +1,5 @@
 import { Wifi, Terminal, FileCog } from "lucide-react";
+import PayloadExplainer from "./PayloadExplainer";
 
 const PICKS = [
   {
@@ -125,6 +126,8 @@ export default function FieldGuide({ board }) {
           )}
         </div>
       </div>
+
+      {board?.wifi && <PayloadExplainer />}
 
       <div className="border-t border-border p-5">
         <p className="eyebrow">How to connect</p>

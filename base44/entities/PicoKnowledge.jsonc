@@ -1,0 +1,47 @@
+{
+  "name": "PicoKnowledge",
+  "type": "object",
+  "properties": {
+    "circuitpython_version": {
+      "type": "string",
+      "description": "Newest stable CircuitPython release the refresh found"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short summary of what changed for the Pico family"
+    },
+    "boards_json": {
+      "type": "string",
+      "description": "JSON array of board specs (name, chip, ram, flash, wifi, board_id)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "One note per line: library, pin, USB and WiFi changes that affect generated code"
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "ISO timestamp of the refresh that produced this record"
+    }
+  },
+  "required": [
+    "generated_at"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

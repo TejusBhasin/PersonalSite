@@ -1,0 +1,44 @@
+{
+  "description": "Every two weeks, re-researches the Raspberry Pi Pico lineup and the newest CircuitPython release so PicoIt keeps generating code for new boards and versions.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "interval",
+      "cron_expression": null,
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": 14,
+      "interval_unit": "days",
+      "interval_anchor": "2026-12-13T14:00:00Z",
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "PicoIt Knowledge Refresh",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "picoit_knowledge_refresh",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "refresh_catalog": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "picoKnowledgeRefresh"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Refresh Pico catalogue",
+            "description": "New boards and CircuitPython notes"
+          }
+        }
+      }
+    ]
+  }
+}

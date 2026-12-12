@@ -1,0 +1,80 @@
+// Display copy of the board catalogue. The generator validates against its own copy in
+// base44/shared/picoBoards.ts; keep the ids in step when a board is added.
+export const BOARDS = [
+  {
+    id: "pico",
+    name: "Pico",
+    chip: "RP2040",
+    ram: "264 KB",
+    flash: "2 MB",
+    wifi: false,
+    boardId: "raspberry_pi_pico",
+    tag: "The original",
+    uf2: "raspberry_pi_pico",
+  },
+  {
+    id: "pico-h",
+    name: "Pico H",
+    chip: "RP2040",
+    ram: "264 KB",
+    flash: "2 MB",
+    wifi: false,
+    boardId: "raspberry_pi_pico",
+    tag: "Pico with headers",
+    uf2: "raspberry_pi_pico",
+  },
+  {
+    id: "pico-w",
+    name: "Pico W",
+    chip: "RP2040 + CYW43439",
+    ram: "264 KB",
+    flash: "2 MB",
+    wifi: true,
+    boardId: "raspberry_pi_pico_w",
+    tag: "Wireless",
+    uf2: "raspberry_pi_pico_w",
+  },
+  {
+    id: "pico-wh",
+    name: "Pico WH",
+    chip: "RP2040 + CYW43439",
+    ram: "264 KB",
+    flash: "2 MB",
+    wifi: true,
+    boardId: "raspberry_pi_pico_w",
+    tag: "Wireless, headers",
+    uf2: "raspberry_pi_pico_w",
+  },
+  {
+    id: "pico2",
+    name: "Pico 2",
+    chip: "RP2350A",
+    ram: "520 KB",
+    flash: "4 MB",
+    wifi: false,
+    boardId: "raspberry_pi_pico2",
+    tag: "Cortex-M33",
+    uf2: "raspberry_pi_pico2",
+  },
+  {
+    id: "pico2-w",
+    name: "Pico 2 W",
+    chip: "RP2350A + CYW43439",
+    ram: "520 KB",
+    flash: "4 MB",
+    wifi: true,
+    boardId: "raspberry_pi_pico2_w",
+    tag: "Wireless RP2350",
+    uf2: "raspberry_pi_pico2_w",
+  },
+];
+
+export const OS_TARGETS = [
+  { id: "windows", label: "Windows", hint: "Win+R, Run, PowerShell" },
+  { id: "macos", label: "macOS", hint: "Spotlight, Terminal" },
+  { id: "linux", label: "Linux", hint: "Ctrl+Alt+T terminal" },
+  { id: "chromeos", label: "ChromeOS", hint: "Ctrl+Alt+T crosh" },
+  { id: "any", label: "Any", hint: "Plain typing only" },
+];
+
+export const findBoard = (id) => BOARDS.find((board) => board.id === id) || BOARDS[0];

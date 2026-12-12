@@ -5,6 +5,8 @@ import { base44 } from "@/api/base44Client";
 import { findBoard } from "@/lib/picoit/boards";
 import BoardPicker from "@/components/picoit/BoardPicker";
 import BuildMode from "@/components/picoit/BuildMode";
+import PayloadFields from "@/components/picoit/PayloadFields";
+import { buildOfflinePayload } from "@/lib/picoit/offlineBuild";
 import OsTargets from "@/components/picoit/OsTargets";
 import PicoChat from "@/components/picoit/PicoChat";
 import FlashSteps from "@/components/picoit/FlashSteps";
@@ -53,6 +55,16 @@ export default function PicoIt() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const generateOffline = (fields) => {
+    const result = buildOfflinePayload(fields, board);
+    const preview = fields.message.trim().split("\n")[0].slice(0, 120);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: `Offline payload: ${preview}` },
+      { role: "assistant", text: result.summary, result },
+    ]);
   };
 
   return (
@@ -105,14 +117,17 @@ export default function PicoIt() {
             <FlashSteps board={board} />
           </div>
 
-          <PicoChat
-            messages={messages}
-            busy={busy}
-            onSend={generate}
-            board={board}
-            os={os}
-            mode={mode}
-          />
+          <div className="space-y-4">
+            {mode === "offline" && <PayloadFields onGenerate={generateOffline} busy={busy} />}
+            <PicoChat
+              messages={messages}
+              busy={busy}
+              onSend={generate}
+              board={board}
+              os={os}
+              mode={mode}
+            />
+          </div>
         </div>
 
         <FieldGuide board={board} />

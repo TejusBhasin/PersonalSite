@@ -43,7 +43,12 @@ Everything that runs on the board.
 1. Open the CIRCUITPY drive.
 2. Copy code.py (and settings.toml, if it is here) to the root of the drive.
 3. Copy the adafruit_hid folder into CIRCUITPY/lib so the path reads lib/adafruit_hid/
-4. If settings.toml is here, fill in the values before unplugging.
+4. If settings.toml is here, fill in the values before unplugging:
+     CIRCUITPY_WIFI_SSID      your WiFi name (2.4 GHz only on the Pico W)
+     CIRCUITPY_WIFI_PASSWORD  the WiFi password, "" for an open network
+     PICOIT_PAYLOAD_URL       full https:// address the board fetches for its next commands
+     PICOIT_AUTH_TOKEN        optional shared secret, sent as Authorization: Bearer ...
+     PICOIT_POLL_SECONDS      how often it asks for new commands
 5. Eject the drive, then unplug the board.
 
 Build: ${result.title}
@@ -72,6 +77,14 @@ STEP 3 - THE CODE
   Copy code.py (and settings.toml) to the root of CIRCUITPY.
   Copy the adafruit_hid folder into CIRCUITPY/lib/
   Fill in settings.toml if there is one, eject, and unplug.
+
+SETTINGS.TOML (only when the build uses WiFi)
+  CIRCUITPY_WIFI_SSID       your WiFi name. The Pico W radio is 2.4 GHz only.
+  CIRCUITPY_WIFI_PASSWORD   the WiFi password, "" for an open network.
+  PICOIT_PAYLOAD_URL        the payload URL: the full https:// address the board fetches for
+                            its next commands. It must answer with JSON, not a web page.
+  PICOIT_AUTH_TOKEN         optional shared secret, sent as "Authorization: Bearer <token>".
+  PICOIT_POLL_SECONDS       how often the board asks for new commands, e.g. 10.
 
 RUN IT
   Plug the board into the ${osLabel} machine. It mounts as a USB keyboard and runs

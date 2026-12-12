@@ -7,6 +7,7 @@ import BoardPicker from "@/components/picoit/BoardPicker";
 import OsTargets from "@/components/picoit/OsTargets";
 import PicoChat from "@/components/picoit/PicoChat";
 import FlashSteps from "@/components/picoit/FlashSteps";
+import FieldGuide from "@/components/picoit/FieldGuide";
 
 export default function PicoIt() {
   const [boardId, setBoardId] = useState("pico2-w");
@@ -103,6 +104,8 @@ export default function PicoIt() {
             os={os}
           />
         </div>
+
+        <FieldGuide board={board} />
 
         <p className="mt-8 flex items-center gap-2 text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
           <RefreshCw className="h-3 w-3" />

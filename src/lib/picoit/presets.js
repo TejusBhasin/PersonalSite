@@ -25,4 +25,10 @@ export const PRESETS = [
     prompt:
       "Join WiFi, fetch https://example.com over HTTPS, and type the status code and the first line of the response into the focused window.",
   },
+  {
+    label: "Remote HID",
+    wifi: true,
+    prompt:
+      'Join WiFi, then poll PICOIT_PAYLOAD_URL every PICOIT_POLL_SECONDS for JSON commands like {"text": "hello", "enter": true} and type them as keystrokes on the host. Include settings.toml with CIRCUITPY_WIFI_SSID, CIRCUITPY_WIFI_PASSWORD, PICOIT_PAYLOAD_URL, PICOIT_AUTH_TOKEN and PICOIT_POLL_SECONDS.',
+  },
 ];

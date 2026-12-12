@@ -21,13 +21,19 @@ export const SETTING_FIELDS = [
     key: "PICOIT_PAYLOAD_URL",
     label: "Payload URL",
     placeholder: "https://example.com/api/next",
-    hint: "The https:// address that answers with the next command.",
+    hint: "Any https:// address that answers with JSON like {\"text\": \"hello\", \"enter\": true}. Replace the CAPITALS with your own.",
+    note: "No server yet? Make a public GitHub repo with a command.json in it and pick GitHub file.",
+    suggestions: [
+      { label: "GitHub file", value: "https://raw.githubusercontent.com/USER/REPO/main/command.json" },
+      { label: "JSONBin", value: "https://api.jsonbin.io/v3/b/BIN_ID/latest" },
+      { label: "My server", value: "https://my-server.example/api/next" },
+    ],
   },
   {
     key: "PICOIT_AUTH_TOKEN",
     label: "Auth token",
     placeholder: "optional",
-    hint: "Sent as a bearer token. Optional.",
+    hint: "Sent as a bearer token. Optional: leave blank for a public URL.",
     optional: true,
   },
   {
@@ -36,6 +42,11 @@ export const SETTING_FIELDS = [
     placeholder: "10",
     hint: "How often the board asks for work.",
     optional: true,
+    suggestions: [
+      { label: "5s", value: "5" },
+      { label: "10s", value: "10" },
+      { label: "30s", value: "30" },
+    ],
   },
 ];
 

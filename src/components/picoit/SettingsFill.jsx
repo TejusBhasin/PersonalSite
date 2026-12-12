@@ -56,6 +56,23 @@ export default function SettingsFill({ content, onChange }) {
                 }`}
               />
               <span className="mt-1 block text-[10.5px] leading-snug text-muted-foreground">{field.hint}</span>
+              {field.note && (
+                <span className="mt-1 block text-[10.5px] leading-snug text-foreground">{field.note}</span>
+              )}
+              {field.suggestions && (
+                <span className="mt-1.5 flex flex-wrap gap-1">
+                  {field.suggestions.map((suggestion) => (
+                    <button
+                      key={suggestion.label}
+                      type="button"
+                      onClick={() => onChange(field.key, suggestion.value)}
+                      className="rounded-full border border-border px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                    >
+                      {suggestion.label}
+                    </button>
+                  ))}
+                </span>
+              )}
             </label>
           );
         })}

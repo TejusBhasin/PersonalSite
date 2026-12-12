@@ -44,8 +44,6 @@ const SCHEMA = {
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Sign in to generate a build.' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
     const board = findBoard(body.board);
@@ -63,7 +61,7 @@ export default async function (req) {
     // Whatever the fortnightly refresh last learned about boards and releases.
     let knowledge = '';
     try {
-      const { items } = await base44.entities.PicoKnowledge.filter({}, { sort: '-created_date', limit: 1 });
+      const { items } = await base44.asServiceRole.entities.PicoKnowledge.filter({}, { sort: '-created_date', limit: 1 });
       const latest = items && items[0];
       if (latest) {
         knowledge = [

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Cpu, Radio, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -13,11 +13,6 @@ export default function PicoIt() {
   const [os, setOs] = useState("windows");
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [user, setUser] = useState(undefined);
-
-  useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
-  }, []);
 
   const board = findBoard(boardId);
 
@@ -104,8 +99,6 @@ export default function PicoIt() {
             messages={messages}
             busy={busy}
             onSend={generate}
-            signedIn={user === null ? false : true}
-            checkingAuth={user === undefined}
             board={board}
             os={os}
           />

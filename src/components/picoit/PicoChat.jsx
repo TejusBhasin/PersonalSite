@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUp, Lock } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { PRESETS } from "@/lib/picoit/presets";
 import BuildCard from "./BuildCard";
 
-export default function PicoChat({ messages, busy, onSend, signedIn, checkingAuth, board, os }) {
+export default function PicoChat({ messages, busy, onSend, board, os }) {
   const [draft, setDraft] = useState("");
   const bottom = useRef(null);
 
@@ -14,7 +13,7 @@ export default function PicoChat({ messages, busy, onSend, signedIn, checkingAut
 
   const submit = (value) => {
     const text = (value ?? draft).trim();
-    if (!text || busy || signedIn === false) return;
+    if (!text || busy) return;
     setDraft("");
     onSend(text);
   };
@@ -46,7 +45,7 @@ export default function PicoChat({ messages, busy, onSend, signedIn, checkingAut
                   key={preset.label}
                   type="button"
                   onClick={() => submit(preset.prompt)}
-                  disabled={signedIn === false}
+                  disabled={busy}
                   className="rounded-full border border-border px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
                 >
                   {preset.label}
@@ -86,29 +85,13 @@ export default function PicoChat({ messages, busy, onSend, signedIn, checkingAut
         <div ref={bottom} />
       </div>
 
-      {signedIn === false ? (
-        <div className="border-t border-border p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
-              <Lock className="h-3.5 w-3.5" />
-              Sign in to generate builds.
-            </p>
-            <Link
-              to="/Login?returnTo=/picoit"
-              className="pill !px-5 !py-2.5 text-[10.5px]"
-            >
-              Sign in
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          className="border-t border-border p-3"
-        >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        className="border-t border-border p-3"
+      >
           <div className="flex items-end gap-2">
             <textarea
               rows={2}
@@ -125,18 +108,17 @@ export default function PicoChat({ messages, busy, onSend, signedIn, checkingAut
             />
             <button
               type="submit"
-              disabled={busy || checkingAuth || !draft.trim()}
+              disabled={busy || !draft.trim()}
               aria-label="Generate build"
               className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-md border border-foreground bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-40"
             >
               <ArrowUp className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-2 text-[10.5px] text-muted-foreground">
-            For hardware you own. Authorized testing only.
-          </p>
-        </form>
-      )}
+        <p className="mt-2 text-[10.5px] text-muted-foreground">
+          For hardware you own. Authorized testing only.
+        </p>
+      </form>
     </div>
   );
 }

@@ -231,9 +231,16 @@ function ContactSection({ texts }) {
   );
 }
 
+const hasExpired = (placard) => Boolean(placard.expires_at) && new Date(placard.expires_at).getTime() <= Date.now();
+
 function AchievementsSection({ texts, placards, awards }) {
-  const large = placards.filter((p) => p.size === "large");
-  const small = placards.filter((p) => p.size !== "large");
+  // A banner can carry an expiry. Once it passes, the same record drops into the grid as a card
+  // with its description and link, so the news stays on the page after the banner is gone.
+  const large = placards.filter((p) => p.size === "large" && !hasExpired(p));
+  const small = [
+    ...placards.filter((p) => p.size === "large" && hasExpired(p)),
+    ...placards.filter((p) => p.size !== "large"),
+  ];
 
   return (
     <section className="border-t border-border bg-secondary/40">

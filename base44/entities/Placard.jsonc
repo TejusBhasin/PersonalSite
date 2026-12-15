@@ -26,6 +26,10 @@
     "link_url": {
       "type": "string"
     },
+    "expires_at": {
+      "type": "string",
+      "description": "Optional ISO date: after it passes, a large banner drops into the grid as a normal card with its description and link"
+    },
     "sort_order": {
       "type": "integer",
       "default": 0

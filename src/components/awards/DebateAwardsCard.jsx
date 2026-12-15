@@ -7,7 +7,7 @@ export default function DebateAwardsCard({ awards = [] }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="neon neon-6 neon-hover bg-card/80 backdrop-blur-sm p-8 rounded-xl group h-full flex flex-col relative overflow-hidden">
+    <div className="neon neon-6 neon-hover bg-card/80 backdrop-blur-sm p-6 rounded-sm group h-full flex flex-col relative overflow-hidden">
       <div className="absolute -right-6 -top-6 w-24 h-24 bg-foreground/5 rounded-full blur-2xl group-hover:bg-foreground/10 transition-colors duration-500" />
 
       <Trophy className="w-8 h-8 text-foreground/60 mb-5 group-hover:text-foreground group-hover:scale-110 transition-all duration-300" />

@@ -26,6 +26,8 @@ const ICON_MAP = {
   vote: Vote,
 };
 
+const isExternal = (url) => /^https?:\/\//i.test(String(url || ""));
+
 // Reveal-on-scroll, done with a CSS transition and one observer instead of an animation library:
 // the page paints immediately and costs nothing to scroll.
 function Reveal({ children, className = "", delay = 0 }) {
@@ -240,15 +242,27 @@ function AchievementsSection({ texts, placards, awards }) {
 
         {large.map((placard, index) => {
           const Icon = ICON_MAP[placard.icon] || Trophy;
+          const external = isExternal(placard.link_url);
+          const Tag = placard.link_url ? (external ? "a" : Link) : "div";
           return (
             <Reveal key={placard.id} delay={index * 80} className="mb-3">
-              <div className={`neon neon-hover ${neonAt(index)} flex items-center gap-5 rounded-sm bg-foreground px-6 py-6 text-background`}>
+              <Tag
+                {...(placard.link_url
+                  ? external
+                    ? { href: placard.link_url, target: "_blank", rel: "noopener noreferrer" }
+                    : { to: placard.link_url }
+                  : {})}
+                className={`neon neon-hover ${neonAt(index)} group flex items-center gap-5 rounded-sm bg-foreground px-6 py-6 text-background`}
+              >
                 <Icon className="h-7 w-7 shrink-0" />
                 <div>
                   <p className="display text-xl sm:text-2xl">{placard.title}</p>
                   {placard.subtitle && <p className="eyebrow mt-2 text-background/60">{placard.subtitle}</p>}
                 </div>
-              </div>
+                {placard.link_url && (
+                  <ArrowUpRight className="ml-auto h-5 w-5 shrink-0 text-background/50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                )}
+              </Tag>
             </Reveal>
           );
         })}
@@ -257,11 +271,16 @@ function AchievementsSection({ texts, placards, awards }) {
           {small.map((placard, index) => {
             const Icon = ICON_MAP[placard.icon] || Trophy;
             const linked = Boolean(placard.link_url);
-            const Tag = linked ? Link : "div";
+            const external = isExternal(placard.link_url);
+            const Tag = linked ? (external ? "a" : Link) : "div";
             return (
               <Reveal key={placard.id} delay={index * 60}>
                 <Tag
-                  {...(linked ? { to: placard.link_url } : {})}
+                  {...(linked
+                    ? external
+                      ? { href: placard.link_url, target: "_blank", rel: "noopener noreferrer" }
+                      : { to: placard.link_url }
+                    : {})}
                   className={`neon neon-hover ${neonAt(index + large.length)} group flex h-full flex-col rounded-sm bg-card p-6`}
                 >
                   <Icon className="mb-5 h-6 w-6 text-muted-foreground transition-colors group-hover:text-foreground" />

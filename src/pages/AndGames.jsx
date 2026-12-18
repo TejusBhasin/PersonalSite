@@ -6,7 +6,7 @@ const VIDEO_SRC =
 
 export default function AndGames() {
   const videoRef = useRef(null);
-  const [status, setStatus] = useState("");
+  const [showAudioPrompt, setShowAudioPrompt] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -15,27 +15,23 @@ export default function AndGames() {
     let cancelled = false;
 
     const autoplay = async () => {
-      // Try audible autoplay first. The browser may allow it depending on
-      // its autoplay policy and the visitor's settings.
+      // Try audible autoplay first.
       video.volume = 1;
       video.muted = false;
 
       try {
         await video.play();
-        if (!cancelled) setStatus("");
+        if (!cancelled) setShowAudioPrompt(video.muted || video.volume === 0);
       } catch {
-        // If audible autoplay is blocked, still start the video silently.
+        // Keep the video playing even when audible autoplay is blocked.
         if (cancelled) return;
         video.muted = true;
         try {
           await video.play();
-          if (!cancelled) {
-            setStatus("Video is playing muted because the browser blocked autoplay with sound.");
-          }
+          if (!cancelled) setShowAudioPrompt(true);
         } catch {
-          if (!cancelled) {
-            setStatus("Your browser blocked autoplay. Use the browser's site playback controls to start the video.");
-          }
+          // If even video autoplay is blocked, the prompt remains available.
+          if (!cancelled) setShowAudioPrompt(true);
         }
       }
     };
@@ -48,8 +44,26 @@ export default function AndGames() {
     };
   }, []);
 
+  const enableAudio = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.volume = 1;
+    video.muted = false;
+
+    try {
+      await video.play();
+      setShowAudioPrompt(video.muted || video.volume === 0);
+    } catch {
+      setShowAudioPrompt(true);
+    }
+  };
+
   return (
-    <main className="fixed inset-0 z-50 flex items-center justify-center bg-black">
+    <main
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black"
+      onClick={showAudioPrompt ? enableAudio : undefined}
+    >
       <video
         ref={videoRef}
         src={VIDEO_SRC}
@@ -59,12 +73,12 @@ export default function AndGames() {
         preload="auto"
         className="h-full w-full object-contain"
       />
-      {status && (
+      {showAudioPrompt && (
         <p
           role="status"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm text-white"
+          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm text-white"
         >
-          {status}
+          Tap the screen for audio
         </p>
       )}
     </main>

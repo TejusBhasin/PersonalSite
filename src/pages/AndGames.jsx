@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // The official video, mirrored on the Internet Archive so it plays straight from a file.
 const VIDEO_SRC =
@@ -6,37 +6,47 @@ const VIDEO_SRC =
 
 export default function AndGames() {
   const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
 
-  // Browsers require a real user gesture before a page can start audible media.
-  // This requests the media element's full volume; it cannot change system volume
-  // or override the device's volume limit.
-  const startPlayback = async () => {
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    setError("");
-    video.muted = false;
-    video.volume = 1;
+    let cancelled = false;
 
-    try {
-      await video.play();
-      setPlaying(true);
-    } catch {
-      setPlaying(false);
-      setError(
-        "Playback was blocked or the video could not load. Check the device volume and try again."
-      );
-    }
-  };
+    const autoplay = async () => {
+      // Try audible autoplay first. The browser may allow it depending on
+      // its autoplay policy and the visitor's settings.
+      video.volume = 1;
+      video.muted = false;
 
-  const stopPlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.pause();
-    setPlaying(false);
-  };
+      try {
+        await video.play();
+        if (!cancelled) setStatus("");
+      } catch {
+        // If audible autoplay is blocked, still start the video silently.
+        if (cancelled) return;
+        video.muted = true;
+        try {
+          await video.play();
+          if (!cancelled) {
+            setStatus("Video is playing muted because the browser blocked autoplay with sound.");
+          }
+        } catch {
+          if (!cancelled) {
+            setStatus("Your browser blocked autoplay. Use the browser's site playback controls to start the video.");
+          }
+        }
+      }
+    };
+
+    autoplay();
+
+    return () => {
+      cancelled = true;
+      video.pause();
+    };
+  }, []);
 
   return (
     <main className="fixed inset-0 z-50 flex items-center justify-center bg-black">
@@ -45,25 +55,18 @@ export default function AndGames() {
         src={VIDEO_SRC}
         loop
         playsInline
+        autoPlay
         preload="auto"
         className="h-full w-full object-contain"
-        onEnded={() => setPlaying(false)}
       />
-
-      <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={playing ? stopPlayback : startPlayback}
-          className="rounded-full bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black"
+      {status && (
+        <p
+          role="status"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center text-sm text-white"
         >
-          {playing ? "Pause" : "Play with sound"}
-        </button>
-        {error && (
-          <p role="alert" className="max-w-sm text-center text-sm text-white">
-            {error}
-          </p>
-        )}
-      </div>
+          {status}
+        </p>
+      )}
     </main>
   );
 }

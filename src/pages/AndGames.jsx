@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 // The official video, mirrored on the Internet Archive so it plays straight from a file.
 const VIDEO_SRC =
@@ -6,50 +6,64 @@ const VIDEO_SRC =
 
 export default function AndGames() {
   const videoRef = useRef(null);
-  const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
+  // Browsers require a real user gesture before a page can start audible media.
+  // This requests the media element's full volume; it cannot change system volume
+  // or override the device's volume limit.
+  const startPlayback = async () => {
     const video = videoRef.current;
     if (!video) return;
 
-    // Browsers refuse to start a video with sound until the visitor touches the page, so if the
-    // unmuted start is blocked, fall back to a muted start and lift the mute on the first tap.
-    video.play().catch(() => {
-      video.muted = true;
-      setMuted(true);
-      video.play().catch(() => {});
-    });
+    setError("");
+    video.muted = false;
+    video.volume = 1;
 
-    const unmute = () => {
-      video.muted = false;
-      video.play().catch(() => {});
-      setMuted(false);
-    };
+    try {
+      await video.play();
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+      setError(
+        "Playback was blocked or the video could not load. Check the device volume and try again."
+      );
+    }
+  };
 
-    window.addEventListener("pointerdown", unmute);
-    window.addEventListener("keydown", unmute);
-    return () => {
-      window.removeEventListener("pointerdown", unmute);
-      window.removeEventListener("keydown", unmute);
-    };
-  }, []);
+  const stopPlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.pause();
+    setPlaying(false);
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
+    <main className="fixed inset-0 z-50 flex items-center justify-center bg-black">
       <video
         ref={videoRef}
         src={VIDEO_SRC}
         loop
         playsInline
-        muted={muted}
         preload="auto"
         className="h-full w-full object-contain"
+        onEnded={() => setPlaying(false)}
       />
-      {muted && (
-        <p className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-          Tap anywhere for sound
-        </p>
-      )}
-    </div>
+
+      <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
+        <button
+          type="button"
+          onClick={playing ? stopPlayback : startPlayback}
+          className="rounded-full bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black"
+        >
+          {playing ? "Pause" : "Play with sound"}
+        </button>
+        {error && (
+          <p role="alert" className="max-w-sm text-center text-sm text-white">
+            {error}
+          </p>
+        )}
+      </div>
+    </main>
   );
 }

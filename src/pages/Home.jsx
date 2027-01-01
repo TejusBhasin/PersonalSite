@@ -15,7 +15,7 @@ import AboutPanel from "@/components/home/AboutPanel";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import { neonAt } from "@/lib/neon";
 
-const INTERESTS = ["Aviation", "AI research", "Debate", "Civic policy", "Hardware", "OpenSCAD", "Film", "Music"];
+const INTERESTS = ["AI research", "Debate", "Civic policy", "Hardware", "OpenSCAD", "Film", "Music"];
 const STACK = ["React", "Python", "OpenSCAD", "Fusion 360", "Git", "Lattice", "Swift"];
 
 const ICON_MAP = {

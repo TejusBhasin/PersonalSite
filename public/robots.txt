@@ -20,9 +20,6 @@ Allow: /
 
 # Global indexing allowed for general search engines
 User-agent: *
-Disallow: /invidious
-Disallow: /vidious
-Disallow: /mp3now
 Allow: /
 
 Sitemap: https://tejusbhasin.info/sitemap.xml

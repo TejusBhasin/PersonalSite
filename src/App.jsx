@@ -25,7 +25,6 @@ const Visits = lazy(() => import('./pages/Visits'));
 const Devlog = lazy(() => import('./pages/Devlog'));
 const Tools = lazy(() => import('./pages/Tools'));
 const Tool = lazy(() => import('./pages/Tool'));
-const Tbty = lazy(() => import('./pages/Tbty'));
 const More = lazy(() => import('./pages/More'));
 const AndMore = lazy(() => import('./pages/AndMore'));
 const Terms = lazy(() => import('./pages/Terms'));
@@ -44,7 +43,6 @@ const ScadModel = lazy(() => import('./pages/scadman/ScadModel'));
 const ScadSlice = lazy(() => import('./pages/scadman/ScadSlice'));
 const ScadFavorites = lazy(() => import('./pages/scadman/ScadFavorites'));
 const ScadSettings = lazy(() => import('./pages/scadman/ScadSettings'));
-const Mp3nowApp = lazy(() => import('./pages/mp3now/Mp3nowApp'));
 const AvgeekSite = lazy(() => import('./pages/avgeek/AvgeekSite'));
 const Rss = lazy(() => import('./pages/Rss'));
 const AndGames = lazy(() => import('./pages/AndGames'));
@@ -98,13 +96,9 @@ const AuthenticatedApp = () => {
         {/* Add your page Route elements here */}
       </Route>
       <Route path="/project/:slug" element={<ProjectDetail />} />
-      <Route path="/tbty" element={<Tbty />} />
-      <Route path="/invidious" element={<Navigate to="/tbty" replace />} />
-      <Route path="/vidious" element={<Navigate to="/tbty" replace />} />
       <Route path="/more" element={<More />} />
       <Route path="/andmore" element={<AndMore />} />
       <Route path="/games/:slug" element={<PlayGame />} />
-      <Route path="/mp3now" element={<Mp3nowApp />} />
       <Route path="/avgeek" element={<AvgeekSite />} />
       <Route path="/rss" element={<Rss />} />
       <Route path="/andgames" element={<AndGames />} />

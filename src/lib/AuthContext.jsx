@@ -104,12 +104,11 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(false);
       setAuthChecked(true);
       
-      // If user auth fails, it might be an expired token
+      // A stale or expired token must not send a visitor to the login page: the site itself is
+      // public, and only the contact details ask for an account, so it just renders signed out.
       if (error.status === 401 || error.status === 403) {
-        setAuthError({
-          type: 'auth_required',
-          message: 'Authentication required'
-        });
+        setUser(null);
+        setIsAuthenticated(false);
       }
     }
   };

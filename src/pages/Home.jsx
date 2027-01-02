@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown, ArrowUpRight, Award, BookOpen, Camera, Trophy, Users, Medal, Star, Plane,
@@ -100,57 +100,16 @@ function SkipToProjects({ onClick }) {
 }
 
 function HeroSection({ texts, tab, onTab }) {
-  const photo = useRef(null);
-  const name = useRef(null);
-  const tilt = useRef(null);
-
-  // The portrait leans toward the pointer. Written to the node, so moving the mouse never
-  // re-renders the page.
-  const onTilt = (event) => {
-    const frame = tilt.current;
-    if (!frame) return;
-    const rect = frame.getBoundingClientRect();
-    const dx = (event.clientX - rect.left - rect.width / 2) / rect.width;
-    const dy = (event.clientY - rect.top - rect.height / 2) / rect.height;
-    frame.style.transform = `perspective(800px) rotateY(${dx * 9}deg) rotateX(${-dy * 9}deg)`;
-  };
-
-  const resetTilt = () => {
-    if (tilt.current) tilt.current.style.transform = "";
-  };
-
   const pills = [
     { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn", icon: Linkedin, external: true },
     { href: "https://github.com/TejusBhasin", label: "GitHub", icon: Github, external: true },
     { href: "mailto:tejusbhasin17@gmail.com", label: "Email", icon: Mail },
   ];
 
-  // Two layers drifting at different speeds: the name rises a little faster than the page, the
-  // portrait lags behind it. Written straight to the nodes so scrolling never re-renders.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = Math.min(window.scrollY, 900);
-      if (photo.current) photo.current.style.transform = `translate3d(0, ${y * 0.07}px, 0)`;
-      if (name.current) name.current.style.transform = `translate3d(0, ${y * -0.045}px, 0)`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
   return (
     <section className="bp-grid relative overflow-hidden border-b border-border">
       <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.45fr_0.85fr] lg:gap-16">
-        <div ref={name} className="will-change-transform">
+        <div>
           <p className="eyebrow">{texts.brand_status}</p>
           <h1 className="display mt-6 text-[clamp(3rem,12vw,8.5rem)] text-foreground">
             {String(texts.hero_title || "")
@@ -200,22 +159,15 @@ function HeroSection({ texts, tab, onTab }) {
         </div>
 
         <div className="w-full max-w-[330px] lg:justify-self-end">
-          <div ref={photo} className="will-change-transform">
-            <div
-              ref={tilt}
-              onPointerMove={onTilt}
-              onPointerLeave={resetTilt}
-              className="neon neon-3 neon-hover overflow-hidden transition-transform duration-200 ease-out"
-            >
-              <img
-                src="/portrait.jpg"
-                alt="Tejus Bhasin"
-                width="640"
-                height="800"
-                fetchPriority="high"
-                className="aspect-[4/5] w-full object-cover"
-              />
-            </div>
+          <div className="neon neon-3 neon-hover overflow-hidden">
+            <img
+              src="/portrait.jpg"
+              alt="Tejus Bhasin"
+              width="640"
+              height="800"
+              fetchPriority="high"
+              className="aspect-[4/5] w-full object-cover"
+            />
           </div>
         </div>
       </div>

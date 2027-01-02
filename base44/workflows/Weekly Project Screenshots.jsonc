@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 * * 1",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "weekly_project_screenshots",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "capture_previews": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "snapshotProjects",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Capture project screenshots",
+            "description": "Saves a fresh preview for each project"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Weekly Project Screenshots",
+  "description": "Captures a fresh screenshot of every project hosted on this site each Monday morning and saves it as that project's preview image."
+}

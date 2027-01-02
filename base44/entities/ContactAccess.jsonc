@@ -1,0 +1,58 @@
+{
+  "name": "ContactAccess",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Signed-in address that unlocked the contact details"
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Which contact details were on screen when they were retrieved"
+    },
+    "client_ip": {
+      "type": "string",
+      "description": "Public IP at the time, so the network can be blocked from /visits"
+    },
+    "device_id": {
+      "type": "string",
+      "description": "Device id at the time, so the device can be blocked from /visits"
+    },
+    "page": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "create": {
+      "$and": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

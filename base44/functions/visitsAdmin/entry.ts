@@ -128,6 +128,22 @@ export default async function(req) {
       return Response.json({ ok: true });
     }
 
+    if (action === 'contactLog') {
+      const page = await base44.asServiceRole.entities.ContactAccess.list({ sort: '-created_date', limit: 150 });
+      const rows = Array.isArray(page) ? page : (page?.items || []);
+      const contacts = rows.map((r) => ({
+          id: r.id,
+          created_date: r.created_date,
+          email: r.email,
+          contacts: Array.isArray(r.contacts) ? r.contacts : [],
+          client_ip: r.client_ip || '',
+          device_id: r.device_id || '',
+          page: r.page || ''
+        }))
+        .sort((a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime());
+      return Response.json({ ok: true, contacts });
+    }
+
     return Response.json({ error: 'Unknown action' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

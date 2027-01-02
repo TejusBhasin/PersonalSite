@@ -16,8 +16,12 @@ import { geometries } from "@jscad/modeling";
 export const ENGINE_ID = "openscad-wasm";
 export const ENGINE_LABEL = "OpenSCAD 2025.03 (WASM)";
 
-const MODULE_URL = "/scad/openscad.js";
-const FONT_DIR = "/scad/fonts/";
+// Resolved against the page's own base, not the domain root: the editor preview serves the app
+// from a sub-path, and a hard "/scad/..." there is a 404, which left the preview with no model.
+const ASSET_BASE =
+  typeof document !== "undefined" ? new URL("./scad/", document.baseURI).href : "/scad/";
+const MODULE_URL = ASSET_BASE + "openscad.js";
+const FONT_DIR = ASSET_BASE + "fonts/";
 const FONTS = [
   "LiberationSans-Regular.ttf",
   "LiberationSans-Bold.ttf",
@@ -33,6 +37,7 @@ const GEOM_LIMIT = 200000;
 const DEFAULT_FACE = [0.839, 0.871, 0.914];
 
 const WORKER_SOURCE = `
+const ASSET_BASE = ${JSON.stringify(ASSET_BASE)};
 const MODULE_URL = ${JSON.stringify(MODULE_URL)};
 const FONT_DIR = ${JSON.stringify(FONT_DIR)};
 const FONTS = ${JSON.stringify(FONTS)};
@@ -74,7 +79,7 @@ async function createEngine() {
   const createOpenSCAD = mod.default || mod.createOpenSCAD;
   const api = await createOpenSCAD({
     noInitialRun: true,
-    locateFile: (path) => "/scad/" + path,
+    locateFile: (path) => ASSET_BASE + path,
     print: (line) => logSink.push(String(line)),
     printErr: (line) => logSink.push(String(line)),
   });

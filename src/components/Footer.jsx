@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Github, Linkedin, Mail, Phone } from "lucide-react";
+import { Github, Linkedin, Lock, Mail, Phone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import LegalLinks from "@/components/LegalLinks";
 
@@ -17,7 +18,11 @@ const VCF =
 
 export default function Footer() {
   const texts = useSiteTexts();
+  const { user } = useAuth();
   const [links, setLinks] = useState([]);
+  const signedIn = Boolean(user?.email);
+  // The email and number are only for signed-in visitors, same as the contact block.
+  const login = () => base44.auth.redirectToLogin(window.location.href);
 
   useEffect(() => {
     base44.entities.SiteLink.list("sort_order", 100)
@@ -38,18 +43,35 @@ export default function Footer() {
 
           <div className="flex flex-col items-start gap-3 lg:items-end">
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              {LINKS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target={item.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-                >
-                  <item.icon className="h-3.5 w-3.5" />
-                  {item.label}
-                </a>
-              ))}
+              {LINKS.map((item) => {
+                const gated = !signedIn && (item.label === "Email" || item.label === "Call / Text");
+                if (gated) {
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={login}
+                      title="Log in for contact info"
+                      className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      {item.label}
+                    </button>
+                  );
+                }
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target={item.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                  >
+                    <item.icon className="h-3.5 w-3.5" />
+                    {item.label}
+                  </a>
+                );
+              })}
               {links.map((link) => (
                 <a
                   key={link.id}
@@ -75,9 +97,16 @@ export default function Footer() {
             <Link to="/rss" className="eyebrow transition-colors hover:text-foreground">
               The Feed
             </Link>
-            <a href={VCF} target="_blank" rel="noopener noreferrer" className="eyebrow transition-colors hover:text-foreground">
-              {texts?.contact_label_save ?? "Save My Contact"}
-            </a>
+            {signedIn ? (
+              <a href={VCF} target="_blank" rel="noopener noreferrer" className="eyebrow transition-colors hover:text-foreground">
+                {texts?.contact_label_save ?? "Save My Contact"}
+              </a>
+            ) : (
+              <button type="button" onClick={login} className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
+                <Lock className="h-3 w-3" />
+                {texts?.contact_label_save ?? "Save My Contact"}
+              </button>
+            )}
             <a
               href="https://github.com/TopGamerTJ-TJ/PersonalSite"
               target="_blank"

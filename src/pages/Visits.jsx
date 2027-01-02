@@ -15,6 +15,7 @@ export default function Visits() {
   const [busy, setBusy] = useState(false);
   const [banning, setBanning] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [contactLog, setContactLog] = useState(null);
 
   const unlock = useCallback(async (candidate) => {
     setBusy(true);
@@ -38,6 +39,15 @@ export default function Visits() {
     if (saved) unlock(saved);
   }, [unlock]);
 
+  // Who signed in to see the contact details. Kept apart from the visit log so a failure there
+  // still leaves the visits table usable.
+  useEffect(() => {
+    if (!unlocked) return;
+    callAdmin(code, { action: "contactLog" })
+      .then((data) => setContactLog(data.contacts || []))
+      .catch(() => setContactLog([]));
+  }, [unlocked, code]);
+
   const banDevice = async (v) => {
     if (!window.confirm(`Block this device (${v.device_id}) from viewing the site?`)) return;
     setBanning(v.id + "-device");
@@ -46,7 +56,7 @@ export default function Visits() {
       await callAdmin(code, {
         action: "banDevice",
         device_id: v.device_id,
-        notes: `Banned from Visits page (${v.path})`
+        notes: `Banned from Visits page (${v.path || v.page || "contact log"})`
       });
       setNotice(`Device ${v.device_id} blocked.`);
     } catch (e) {
@@ -229,6 +239,81 @@ export default function Visits() {
             </div>
           </>
         )}
+
+        <section className="mt-16">
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight" style={MONT}>
+            Contact access
+          </h2>
+          <p className="text-xs font-bold tracking-widest uppercase text-muted-foreground mt-2 mb-6" style={MONT}>
+            Who signed in to see your contact details, and what they saw
+          </p>
+
+          {contactLog === null ? (
+            <div className="flex justify-center py-10">
+              <div className="w-6 h-6 border-4 border-muted border-t-foreground rounded-full animate-spin" />
+            </div>
+          ) : contactLog.length === 0 ? (
+            <p className="text-sm text-muted-foreground font-medium" style={MONT}>
+              Nobody has unlocked the contact details yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto border border-border/60 rounded-xl">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-foreground text-background text-left" style={MONT}>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase">Date</th>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase">Time (EST)</th>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase">Email</th>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase">Contacts shown</th>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase">Real IP</th>
+                    <th className="px-4 py-3 font-bold tracking-wide text-xs uppercase text-right">Block</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {contactLog.map((c) => (
+                    <tr key={c.id} className="border-t border-border/60 odd:bg-card/50">
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                        {new Date(c.created_date).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                        {new Date(c.created_date).toLocaleTimeString("en-US", { timeZone: "America/New_York" })}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-foreground break-all">{c.email}</td>
+                      <td className="px-4 py-3 text-muted-foreground max-w-xs">{(c.contacts || []).join(", ")}</td>
+                      <td className="px-4 py-3 font-semibold text-foreground whitespace-nowrap">
+                        {c.client_ip || "unknown"}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => banDevice(c)}
+                            disabled={!c.device_id || banning === c.id + "-device"}
+                            title="Block this device"
+                            className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded-md text-xs font-bold tracking-wide uppercase hover:border-foreground hover:-translate-y-0.5 transition-all disabled:opacity-50"
+                            style={MONT}
+                          >
+                            <MonitorSmartphone className="w-3.5 h-3.5" />
+                            Device
+                          </button>
+                          <button
+                            onClick={() => banNetwork(c)}
+                            disabled={!c.client_ip || banning === c.id + "-network"}
+                            title="Block this visitor's whole network"
+                            className="inline-flex items-center gap-1.5 bg-foreground text-background px-3 py-1.5 rounded-md text-xs font-bold tracking-wide uppercase hover:bg-foreground/80 hover:-translate-y-0.5 transition-all disabled:opacity-50"
+                            style={MONT}
+                          >
+                            <ShieldBan className="w-3.5 h-3.5" />
+                            Network
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         <FeedAdmin code={code} />
       </div>

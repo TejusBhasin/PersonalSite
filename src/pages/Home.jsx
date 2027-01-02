@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowDown, ArrowUpRight, Award, BookOpen, Camera, Trophy, Users, Medal, Star, Plane,
   Vote, Megaphone, Code, Globe, Landmark, Mic, Brain, GraduationCap, Lightbulb, Music,
-  Palette, Rocket, FlaskConical, Atom, Microscope, Mail, Phone, Linkedin, Github, Download,
+  Palette, Rocket, FlaskConical, Atom, Microscope, Mail, Phone, Linkedin, Github, Download, Lock,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import LargeProjectsSection from "@/components/projects/LargeProjectsSection";
@@ -14,6 +14,8 @@ import FeedStrip from "@/components/home/FeedStrip";
 import AboutPanel from "@/components/home/AboutPanel";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import { neonAt } from "@/lib/neon";
+import { useAuth } from "@/lib/AuthContext";
+import { logContactAccess } from "@/lib/logContactAccess";
 
 const INTERESTS = ["AI research", "Debate", "Civic policy", "Hardware", "OpenSCAD", "Film", "Music"];
 
@@ -244,6 +246,9 @@ function AboutSection({ texts }) {
 }
 
 function ContactSection({ texts }) {
+  const { user } = useAuth();
+  const signedIn = Boolean(user?.email);
+
   const contacts = [
     { icon: Phone, label: texts.contact_label_call, href: "tel:9142676083" },
     { icon: Linkedin, label: texts.contact_label_linkedin, href: "https://www.linkedin.com/in/tejusbhasin/" },
@@ -251,6 +256,45 @@ function ContactSection({ texts }) {
     { icon: Mail, label: texts.contact_label_school_email, href: "mailto:tejus_bhasin@horacemann.org" },
     { icon: Mail, label: texts.contact_label_personal_email, href: "mailto:tejusbhasin17@gmail.com" },
   ];
+
+  // Recorded once per session, so the log stays a list of people rather than of page views.
+  useEffect(() => {
+    if (signedIn) logContactAccess(user, contacts.map((item) => item.label));
+  }, [signedIn, user?.email]);
+
+  const login = () => base44.auth.redirectToLogin(window.location.href);
+
+  if (!signedIn) {
+    return (
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6 sm:pb-24">
+        <div className="relative overflow-hidden border border-border/70">
+          <div
+            className="pointer-events-none grid select-none grid-cols-1 gap-3 p-3 blur-[6px] sm:grid-cols-2 lg:grid-cols-5"
+            aria-hidden="true"
+          >
+            {contacts.map((item, index) => (
+              <span key={index} className={`pill neon ${neonAt(index)} w-full !px-4 !py-3.5`}>
+                <item.icon className="h-4 w-4" />
+                <span className="truncate">{item.label}</span>
+              </span>
+            ))}
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/60 px-4 text-center">
+            <Lock className="h-5 w-5 text-primary" />
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground">
+              Log in for contact info
+            </p>
+            <p className="max-w-sm text-[12.5px] text-muted-foreground">
+              Sign in with Google or email to see how to reach me.
+            </p>
+            <button type="button" onClick={login} className="pill !px-5 !py-2.5">
+              Log in
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6 sm:pb-24">

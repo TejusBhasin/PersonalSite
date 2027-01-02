@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -20,8 +22,15 @@ const EXTERNAL = [
 
 export default function Header() {
   const texts = useSiteTexts();
+  const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const signedIn = Boolean(user?.email);
+  // Signing out always lands on the home page.
+  const signOut = () => {
+    setMenuOpen(false);
+    base44.auth.logout("/");
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -58,6 +67,16 @@ export default function Header() {
               {item.label}
             </a>
           ))}
+          {signedIn && (
+            <button
+              type="button"
+              onClick={signOut}
+              title={user.email}
+              className="eyebrow transition-colors hover:text-foreground"
+            >
+              Sign out
+            </button>
+          )}
           <ThemeToggle className="!h-9 !w-9" />
           <a href="mailto:tejusbhasin17@gmail.com" className="pill !px-5 !py-2 !text-[10.5px]">
             Contact
@@ -111,6 +130,30 @@ export default function Header() {
                 Contact
               </a>
             </nav>
+
+            <div className="mt-8 border-t border-border pt-5">
+              {signedIn ? (
+                <>
+                  <p className="break-all text-[11.5px] text-muted-foreground">{user.email}</p>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="mt-3 inline-flex items-center gap-2 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground transition-colors hover:text-primary"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/Login"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground transition-colors hover:text-primary"
+                >
+                  Log in
+                </Link>
+              )}
+            </div>
           </SheetContent>
         </Sheet>
       </div>

@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ProofCard from "@/components/proof/ProofCard";
 
-const MONT = { fontFamily: "var(--font-body)" };
+const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
 
 export default function Proof() {
   const [items, setItems] = useState(null);

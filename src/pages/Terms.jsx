@@ -1,6 +1,6 @@
 import CreditsBox from "@/components/terms/CreditsBox";
 
-const TEXT = { fontFamily: "var(--font-body)" };
+const TEXT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
 
 const Section = ({ title, children }) => (
   <section className="mb-8">

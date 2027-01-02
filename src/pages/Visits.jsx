@@ -4,7 +4,7 @@ import { ArrowLeft, Lock, MonitorSmartphone, ShieldBan } from "lucide-react";
 import { callAdmin } from "@/lib/adminApi";
 import FeedAdmin from "@/components/visits/FeedAdmin";
 
-const MONT = { fontFamily: "var(--font-body)" };
+const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
 const CODE_KEY = "tb_visits_code";
 
 export default function Visits() {

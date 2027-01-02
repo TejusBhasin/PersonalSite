@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 
 // Site copy is read once per visit and kept in memory + localStorage, so every page paints
 // with the real text immediately and repeat visits never wait on the database at all.
-const CACHE_KEY = "site_texts_v4";
+const CACHE_KEY = "site_texts_v3";
 
 export const TEXT_DEFAULTS = {
   brand_name: "Tejus Bhasin",

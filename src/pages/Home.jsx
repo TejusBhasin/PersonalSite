@@ -16,6 +16,12 @@ import useSiteTexts from "@/hooks/useSiteTexts";
 import { neonAt } from "@/lib/neon";
 
 const INTERESTS = ["AI research", "Debate", "Civic policy", "Hardware", "OpenSCAD", "Film", "Music"];
+
+// The record is two tabs: everything below the hero that is worth its own page.
+const TABS = [
+  { id: "achievements", label: "Achievements" },
+  { id: "projects", label: "Large Projects" },
+];
 const STACK = ["React", "Python", "OpenSCAD", "Fusion 360", "Git", "Lattice", "Swift"];
 
 const ICON_MAP = {
@@ -78,11 +84,11 @@ function SectionHead({ title, action }) {
   );
 }
 
-function SkipToProjects() {
+function SkipToProjects({ onClick }) {
   return (
     <button
       type="button"
-      onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+      onClick={onClick}
       className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
     >
       Skip to projects
@@ -91,7 +97,7 @@ function SkipToProjects() {
   );
 }
 
-function HeroSection({ texts }) {
+function HeroSection({ texts, tab, onTab }) {
   const photo = useRef(null);
   const name = useRef(null);
   const tilt = useRef(null);
@@ -169,6 +175,24 @@ function HeroSection({ texts }) {
                 <pill.icon className="h-3.5 w-3.5" />
                 {pill.label}
               </a>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-border/60 pt-5">
+            <span className="eyebrow">Jump to</span>
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onTab(item.id)}
+                className={`border-b pb-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                  tab === item.id
+                    ? "border-primary text-foreground"
+                    : "border-foreground/25 text-muted-foreground hover:border-primary hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </button>
             ))}
           </div>
         </div>
@@ -263,7 +287,7 @@ function ContactSection({ texts }) {
 
 const hasExpired = (placard) => Boolean(placard.expires_at) && new Date(placard.expires_at).getTime() <= Date.now();
 
-function AchievementsSection({ texts, placards, awards }) {
+function AchievementsSection({ texts, placards, awards, onSkip }) {
   // A banner can carry an expiry. Once it passes, the same record drops into the grid as a card
   // with its description and link, so the news stays on the page after the banner is gone.
   const large = placards.filter((p) => p.size === "large" && !hasExpired(p));
@@ -275,7 +299,7 @@ function AchievementsSection({ texts, placards, awards }) {
   return (
     <section className="bp-grid border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
-        <SectionHead title={texts.achievements_heading} action={<SkipToProjects />} />
+        <SectionHead title={texts.achievements_heading} action={<SkipToProjects onClick={onSkip} />} />
 
         {large.map((placard, index) => {
           const Icon = ICON_MAP[placard.icon] || Trophy;
@@ -364,6 +388,7 @@ function SkillsSection({ texts }) {
 
 export default function Home() {
   const texts = useSiteTexts();
+  const [tab, setTab] = useState("achievements");
   const [placards, setPlacards] = useState([]);
   const [awards, setAwards] = useState([]);
 
@@ -372,15 +397,51 @@ export default function Home() {
     base44.entities.Award.list("sort_order", 100).then(setAwards).catch(() => setAwards([]));
   }, []);
 
+  // The hero links pick a tab and bring it into view; the row under them switches in place.
+  const openTab = (next) => {
+    setTab(next);
+    document.getElementById("work")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <main className="min-h-screen w-full overflow-x-clip bg-background text-foreground">
       <ScrollProgress />
-      <HeroSection texts={texts} />
+      <HeroSection texts={texts} tab={tab} onTab={openTab} />
       <Marquee items={INTERESTS} />
       <AboutSection texts={texts} />
       <ContactSection texts={texts} />
-      <AchievementsSection texts={texts} placards={placards} awards={awards} />
-      <LargeProjectsSection heading={texts.projects_heading} />
+
+      <div id="work" className="scroll-mt-16">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-5 pt-12 sm:px-6">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              aria-pressed={tab === item.id}
+              className={`inline-flex items-center border px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                tab === item.id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border text-muted-foreground hover:border-primary hover:text-foreground"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "achievements" ? (
+          <AchievementsSection
+            texts={texts}
+            placards={placards}
+            awards={awards}
+            onSkip={() => setTab("projects")}
+          />
+        ) : (
+          <LargeProjectsSection heading={texts.projects_heading} />
+        )}
+      </div>
+
       <SkillsSection texts={texts} />
       <Marquee items={STACK} reverse duration={54} />
       <FeedStrip />

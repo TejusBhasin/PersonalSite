@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Github } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { base44 } from "@/api/base44Client";
 import ProjectPreview from "@/components/projects/ProjectPreview";
 
-const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
-
-const hostOf = (u) => {
-  try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; }
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 };
 
 export default function ProjectDetail() {
@@ -24,165 +26,127 @@ export default function ProjectDetail() {
 
   if (project === undefined) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-muted border-t-foreground rounded-full animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" />
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center px-6 gap-6">
-        <h1 className="text-2xl font-bold" style={MONT}>
-          Project not found
-        </h1>
-        <Link
-          to="/"
-          className="text-xs font-bold tracking-widest uppercase text-foreground/60 hover:text-foreground transition-colors"
-          style={MONT}
-        >
-          Back to home
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">404</p>
+        <h1 className="font-display text-2xl">Project not found</h1>
+        <Link to="/" className="btn-outline">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to site
         </Link>
       </div>
     );
   }
 
-  return (
-    <main className="min-h-screen bg-background text-foreground px-6 py-8">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-foreground/60 hover:text-foreground transition-colors duration-300 mb-10"
-        style={MONT}
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back
-      </Link>
+  const blocks = [
+    { label: "What it does", body: project.summary },
+    { label: "Why I built it", body: project.why },
+    { label: "How it works", body: project.description },
+  ].filter((block) => block.body);
 
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto w-full max-w-[1080px] px-5 pb-24 pt-8 sm:px-8 lg:px-10">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to site
+        </Link>
+
+        <header className="mt-10 grid gap-8 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground" style={MONT}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {hostOf(project.url)}
+            </p>
+            <h1 className="mt-4 font-display text-[clamp(2rem,4.6vw,3.2rem)] leading-[1.02] tracking-[-0.03em]">
               {project.name}
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground font-medium tracking-wide uppercase mt-2" style={MONT}>
-              {project.tagline}
-            </p>
+            {project.tagline && (
+              <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">
+                {project.tagline}
+              </p>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-foreground text-background px-6 py-3 rounded-md font-semibold text-sm tracking-wide hover:bg-foreground/80 hover:-translate-y-1 transition-all duration-300 shadow-md hover:shadow-xl"
-              style={MONT}
-            >
-              <ExternalLink className="w-4 h-4" />
-              {hostOf(project.url)}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-solid">
+              Visit
+              <ArrowUpRight className="h-3 w-3" />
             </a>
             {project.github_url && (
               <a
                 href={project.github_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border border-border bg-card px-6 py-3 rounded-md font-semibold text-sm tracking-wide hover:border-foreground hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg"
-                style={MONT}
+                className="btn-outline"
               >
-                <Github className="w-4 h-4" />
-                GitHub
+                <Github className="h-3.5 w-3.5" />
+                Source
               </a>
             )}
           </div>
+        </header>
+
+        <div className="mt-8 border border-border">
+          {project.embed_url ? (
+            <iframe
+              src={project.embed_url}
+              title={`${project.name} presentation`}
+              loading="lazy"
+              allow="fullscreen"
+              className="aspect-video w-full"
+            />
+          ) : (
+            <ProjectPreview project={project} className="w-full" />
+          )}
         </div>
 
-        {project.embed_url ? (
-          <div className="mb-12">
-            <div
-              className="rounded-xl overflow-hidden border border-border/60 mb-3 bg-card"
-              style={{ boxShadow: "0 2px 8px 0 rgba(63,69,81,0.16)" }}
-            >
-              <iframe
-                src={project.embed_url}
-                title={`${project.name} presentation`}
-                loading="lazy"
-                allow="fullscreen"
-                className="w-full aspect-video"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground tracking-wide" style={MONT}>
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-foreground/70 hover:text-foreground underline underline-offset-4 transition-colors"
+        {(project.skills || []).length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-x-3 gap-y-2">
+            {(project.skills || []).map((skill) => (
+              <li
+                key={skill}
+                className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
               >
-                {project.name}
-              </a>{" "}
-              by Tejus Bhasin — open the full deck
-            </p>
-          </div>
-        ) : (
-          <div className="relative rounded-xl overflow-hidden shadow-2xl border border-border/60 mb-12 group">
-            <ProjectPreview project={project} className="w-full object-cover" />
-          </div>
+                {skill}
+              </li>
+            ))}
+          </ul>
         )}
 
-        <div className="flex flex-wrap gap-3 justify-start mb-12">
-          {(project.skills || []).map((skill) => (
-            <span
-              key={skill}
-              className="inline-flex items-center justify-center border border-border bg-card/50 backdrop-blur-sm px-5 py-3 rounded-full text-xs font-bold text-card-foreground/80 tracking-widest uppercase"
-              style={MONT}
-            >
-              {skill}
-            </span>
-          ))}
-        </div>
-
-        <section className="mb-12">
-          <div className="flex items-center gap-4 mb-5">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight shrink-0" style={MONT}>
-              What It Does
+        {blocks.map((block) => (
+          <section
+            key={block.label}
+            className="grid gap-3 border-t border-border py-8 lg:grid-cols-[152px_minmax(0,1fr)] lg:gap-14"
+          >
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {block.label}
             </h2>
-            <div className="flex-1 h-px bg-border/60" />
-          </div>
-          <p className="text-foreground/80 leading-loose text-base text-justify font-medium">{project.summary}</p>
-        </section>
-
-        <section className="mb-12">
-          <div className="flex items-center gap-4 mb-5">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight shrink-0" style={MONT}>
-              Why I Built It
-            </h2>
-            <div className="flex-1 h-px bg-border/60" />
-          </div>
-          <p className="text-foreground/80 leading-loose text-base text-justify font-medium">{project.why}</p>
-        </section>
-
-        <section className="mb-12">
-          <div className="flex items-center gap-4 mb-5">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight shrink-0" style={MONT}>
-              How It Works
-            </h2>
-            <div className="flex-1 h-px bg-border/60" />
-          </div>
-          <p className="text-foreground/80 leading-loose text-base text-justify font-medium">{project.description}</p>
-        </section>
+            <p className="max-w-[72ch] text-[15px] leading-[1.75] text-foreground/85">{block.body}</p>
+          </section>
+        ))}
 
         {project.readme && (
-          <section className="mb-12">
-            <div className="flex items-center gap-4 mb-5">
-              <h2 className="text-xl md:text-2xl font-bold text-foreground tracking-tight shrink-0" style={MONT}>
-                README &amp; Instructions
-              </h2>
-              <div className="flex-1 h-px bg-border/60" />
-            </div>
-            <div className="rounded-xl border border-border/60 bg-card/50 p-6 md:p-8 text-sm md:text-base text-foreground/80 leading-relaxed [&_h1]:text-xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h3]:font-bold [&_h3]:mt-5 [&_h3]:mb-2 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_a]:text-foreground [&_a]:font-bold [&_a]:underline [&_a]:underline-offset-4 [&_code]:font-mono [&_code]:text-xs [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-muted [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:mb-4 [&_img]:rounded-lg [&_img]:mb-4 [&_img]:max-w-full">
+          <section className="grid gap-3 border-t border-border py-8 lg:grid-cols-[152px_minmax(0,1fr)] lg:gap-14">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              Readme
+            </h2>
+            <div className="max-w-[78ch] text-[14px] leading-relaxed text-foreground/80 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px] [&_h1]:mb-3 [&_h1]:mt-6 [&_h1]:font-display [&_h1]:text-xl [&_h2]:mb-2 [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-lg [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-[14px] [&_h3]:font-medium [&_img]:my-4 [&_img]:max-w-full [&_img]:border [&_img]:border-border [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-4 [&_pre]:mb-4 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-border [&_pre]:bg-muted [&_pre]:p-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5">
               <ReactMarkdown
                 urlTransform={(url) => {
                   if (/^(https?:|mailto:|#|data:)/i.test(url)) return url;
-                  const m = (project.github_url || "").match(/github\.com\/([^/]+)\/([^/]+)/);
-                  if (!m) return url;
-                  return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/HEAD/${url.replace(/^\.?\//, "")}`;
+                  const match = (project.github_url || "").match(/github\.com\/([^/]+)\/([^/]+)/);
+                  if (!match) return url;
+                  return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/HEAD/${url.replace(/^\.?\//, "")}`;
                 }}
               >
                 {project.readme}
@@ -190,17 +154,6 @@ export default function ProjectDetail() {
             </div>
           </section>
         )}
-
-        <a
-          href={project.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full bg-foreground text-background px-6 py-4 rounded-md font-semibold text-sm tracking-wide hover:bg-foreground/80 hover:-translate-y-1 transition-all duration-300 shadow-md hover:shadow-xl"
-          style={MONT}
-        >
-          <ExternalLink className="w-4 h-4" />
-          Check Out {project.name}
-        </a>
       </div>
     </main>
   );

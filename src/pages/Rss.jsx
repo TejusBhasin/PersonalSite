@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw, Rss as RssIcon } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import useRssFeed from "@/hooks/useRssFeed";
 import FeedItem from "@/components/rss/FeedItem";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -33,31 +33,34 @@ export default function Rss() {
     setRefreshing(false);
   };
 
+  const pick = (value) => {
+    setSource(value);
+    setShown(PAGE);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-5 sm:px-6">
-          <Link to="/" className="display text-[15px] tracking-tight">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 w-full max-w-[1080px] items-center gap-3 px-5 sm:px-8 lg:px-10">
+          <Link to="/" className="font-display text-[15.5px] leading-none tracking-[-0.01em]">
             {texts?.brand_name ?? "Tejus Bhasin"}
           </Link>
-          <span className="hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:block">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
             / feed
           </span>
-          <div className="ml-auto flex items-center gap-2">
+
+          <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
               onClick={refresh}
               disabled={refreshing}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors hover:border-foreground disabled:opacity-50"
+              className="btn-outline h-8"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
               Refresh
             </button>
             <ThemeToggle />
-            <Link
-              to="/"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors hover:border-foreground"
-            >
+            <Link to="/" className="btn-outline h-8">
               <ArrowLeft className="h-3.5 w-3.5" />
               Site
             </Link>
@@ -65,27 +68,23 @@ export default function Rss() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pb-24 pt-14 sm:px-6">
-        <p className="eyebrow inline-flex items-center gap-2">
-          <RssIcon className="h-3.5 w-3.5" />
+      <main className="mx-auto w-full max-w-[1080px] px-5 pb-24 pt-12 sm:px-8 lg:px-10">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           Live · {feeds.length || 0} sources
         </p>
-        <h1 className="display mt-4 text-[clamp(2.6rem,11vw,5.5rem)]">The feed</h1>
-        <p className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
-          A live summary of my interests, pulled straight from the sources I follow: aviation, AI, civic policy,
-          hardware, and whatever else caught my eye this week.
+        <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,3.2rem)] leading-[1.02] tracking-[-0.03em]">
+          The feed
+        </h1>
+        <p className="mt-4 max-w-[64ch] text-[15px] leading-relaxed text-muted-foreground">
+          A live summary of the sources I follow: AI, civic policy, hardware, and whatever else caught
+          my eye this week.
         </p>
 
-        <div className="mt-9 flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3">
           <button
             type="button"
-            onClick={() => {
-              setSource("all");
-              setShown(PAGE);
-            }}
-            className={`inline-flex h-8 items-center rounded-full border px-4 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-              source === "all" ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-foreground"
-            }`}
+            onClick={() => pick("all")}
+            className={`nav-link ${source === "all" ? "nav-link-active" : ""}`}
           >
             All
           </button>
@@ -96,35 +95,30 @@ export default function Rss() {
               <button
                 key={entry.label}
                 type="button"
-                onClick={() => {
-                  setSource(entry.label);
-                  setShown(PAGE);
-                }}
-                className={`inline-flex h-8 items-center gap-2 rounded-full border px-4 text-[10.5px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                  active ? "border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground"
-                }`}
+                onClick={() => pick(entry.label)}
+                className={`nav-link inline-flex items-center gap-2 ${active ? "nav-link-active" : ""}`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${color.dot}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${color.dot}`} aria-hidden="true" />
                 {entry.label}
               </button>
             );
           })}
         </div>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2">
           {loading &&
             [0, 1, 2, 3, 4, 5].map((key) => (
-              <div key={key} className="h-40 animate-pulse rounded-sm border border-border bg-card/40" />
+              <div key={key} className="border-b border-border py-4">
+                <div className="h-3 w-28 animate-pulse bg-muted" />
+                <div className="mt-2.5 h-4 w-2/3 animate-pulse bg-muted" />
+                <div className="mt-2 h-3 w-1/2 animate-pulse bg-muted" />
+              </div>
             ))}
 
           {!loading && error && (
-            <div className="sm:col-span-2 border border-destructive/40 p-6">
+            <div className="border-b border-border py-6">
               <p className="text-[13.5px] text-foreground">{error}</p>
-              <button
-                type="button"
-                onClick={reload}
-                className="pill mt-4 !px-5 !py-2 !text-[10px]"
-              >
+              <button type="button" onClick={reload} className="pill mt-4">
                 Try again
               </button>
             </div>
@@ -133,7 +127,7 @@ export default function Rss() {
           {!loading && !error && visible.map((item) => <FeedItem key={item.id} item={item} />)}
 
           {!loading && !error && visible.length === 0 && (
-            <p className="sm:col-span-2 text-[13.5px] text-muted-foreground">
+            <p className="border-b border-border py-6 text-[13.5px] text-muted-foreground">
               Nothing here yet. Feeds are managed from the site admin page.
             </p>
           )}
@@ -143,17 +137,17 @@ export default function Rss() {
           <button
             type="button"
             onClick={() => setShown((value) => value + PAGE)}
-            className="pill mx-auto mt-10 flex !px-7 !py-3"
+            className="btn-outline mt-8"
           >
             Load more
           </button>
         )}
 
-        <div className="hairline my-12" />
-
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="eyebrow">Curated by {texts?.brand_name ?? "Tejus Bhasin"}</p>
-          <Link to="/" className="link-underline text-[12px] font-medium">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            Curated by {texts?.brand_name ?? "Tejus Bhasin"}
+          </p>
+          <Link to="/" className="text-link font-mono text-[10.5px] uppercase tracking-[0.1em]">
             Back to the site
           </Link>
         </div>

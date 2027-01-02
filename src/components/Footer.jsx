@@ -1,19 +1,26 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Github, Linkedin, Mail, Phone } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import LegalLinks from "@/components/LegalLinks";
 
-const LINKS = [
-  { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn", icon: Linkedin },
-  { href: "https://github.com/TejusBhasin", label: "GitHub", icon: Github },
-  { href: "mailto:tejusbhasin17@gmail.com", label: "Email", icon: Mail },
-  { href: "tel:9142676083", label: "Call / Text", icon: Phone },
-];
-
 const VCF =
   "https://www.dropbox.com/scl/fi/vb09njziv6wd1blatztcc/Tejus-Bhasin.vcf?rlkey=syd87jms8g7hmpb8ii29a0q0u&st=a7qhdg09&dl=1";
+
+const SITE = [
+  { to: "/", label: "Home" },
+  { to: "/rss", label: "Feed" },
+  { to: "/devlog", label: "Devlog" },
+  { to: "/photo-album", label: "Gallery" },
+  { to: "/tools", label: "Tools" },
+];
+
+const ELSEWHERE = [
+  { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn" },
+  { href: "https://github.com/TejusBhasin", label: "GitHub" },
+  { href: "mailto:tejusbhasin17@gmail.com", label: "Email" },
+  { href: "tel:9142676083", label: "Call / text" },
+];
 
 export default function Footer() {
   const texts = useSiteTexts();
@@ -25,71 +32,82 @@ export default function Footer() {
       .catch(() => setLinks([]));
   }, []);
 
-  return (
-    <footer className="border-t border-border bg-background px-5 py-14 sm:px-6">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="display text-[clamp(1.9rem,9vw,4.5rem)] text-foreground">
-              {texts?.brand_name ?? "Tejus Bhasin"}
-            </p>
-            <p className="eyebrow mt-5">{texts?.brand_status ?? "Horace Mann School · Class of 2032"}</p>
-          </div>
+  const linkClass =
+    "inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground";
 
-          <div className="flex flex-col items-start gap-3 lg:items-end">
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              {LINKS.map((item) => (
+  return (
+    <footer className="border-t border-border">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.6fr_1fr_1fr] lg:px-10">
+        <div>
+          <p className="font-display text-[17px] leading-tight text-foreground">
+            {texts?.brand_name ?? "Tejus Bhasin"}
+          </p>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {texts?.brand_status ?? "Horace Mann School · Class of 2032"}
+          </p>
+        </div>
+
+        <nav aria-label="Site">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Site</p>
+          <ul className="mt-3 space-y-2">
+            {SITE.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className={linkClass}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Elsewhere</p>
+          <ul className="mt-3 space-y-2">
+            {ELSEWHERE.map((item) => (
+              <li key={item.label}>
                 <a
-                  key={item.label}
                   href={item.href}
                   target={item.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="eyebrow inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                  className={linkClass}
                 >
-                  <item.icon className="h-3.5 w-3.5" />
                   {item.label}
                 </a>
-              ))}
-              {links.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="eyebrow transition-colors hover:text-foreground"
-                >
+              </li>
+            ))}
+            {links.map((link) => (
+              <li key={link.id}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {link.label}
                 </a>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+            <li>
+              <a href={VCF} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                {texts?.contact_label_save ?? "Save contact"}
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/TopGamerTJ-TJ/PersonalSite"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                Source
+              </a>
+            </li>
+          </ul>
         </div>
+      </div>
 
-        <div className="hairline my-10" />
-
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="eyebrow">
+      <div className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-10">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
             © {new Date().getFullYear()} {texts?.brand_name ?? "Tejus Bhasin"}
           </p>
-          <div className="flex flex-wrap items-center gap-6">
-            <Link to="/rss" className="eyebrow transition-colors hover:text-foreground">
-              The Feed
-            </Link>
-            <a href={VCF} target="_blank" rel="noopener noreferrer" className="eyebrow transition-colors hover:text-foreground">
-              {texts?.contact_label_save ?? "Save My Contact"}
-            </a>
-            <a
-              href="https://github.com/TopGamerTJ-TJ/PersonalSite"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="eyebrow transition-colors hover:text-foreground"
-            >
-              Source
-            </a>
-            <LegalLinks className="justify-start" />
-          </div>
+          <LegalLinks className="justify-start" />
         </div>
-
       </div>
     </footer>
   );

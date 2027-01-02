@@ -5,8 +5,6 @@ import Skipro360 from "@/components/games/Skipro360";
 import OrbitDash from "@/components/games/OrbitDash";
 import DinoGame from "@/components/games/DinoGame";
 
-const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
-
 const BUILTIN_GAMES = {
   skipro360: Skipro360,
   orbitdash: OrbitDash,
@@ -20,16 +18,12 @@ export default function PlayGame() {
 
   if (!game) {
     return (
-      <div className="h-screen bg-background text-foreground flex flex-col items-center justify-center gap-6 px-6">
-        <h1 className="text-2xl font-bold" style={MONT}>
-          Game not found
-        </h1>
-        <Link
-          to="/games"
-          className="text-xs font-bold tracking-widest uppercase text-foreground/60 hover:text-foreground transition-colors"
-          style={MONT}
-        >
-          Back to Games
+      <div className="flex h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">404</p>
+        <h1 className="font-display text-2xl">Game not found</h1>
+        <Link to="/games" className="btn-outline">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          All games
         </Link>
       </div>
     );
@@ -38,77 +32,61 @@ export default function PlayGame() {
   // Catalogue games can't be embedded: they play on classroom6x's own site.
   if (game.external) {
     return (
-      <div className="h-screen bg-background text-foreground flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <p
-          className="text-[10px] font-bold tracking-[0.24em] uppercase text-foreground/40"
-          style={MONT}
-        >
+      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           Classroom 6x catalogue
         </p>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight" style={MONT}>
-          {game.name}
-        </h1>
-        <p className="max-w-sm text-sm text-muted-foreground leading-relaxed" style={MONT}>
+        <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] leading-tight">{game.name}</h1>
+        <p className="max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
           This one plays on Classroom 6x's own site, which doesn't allow it to be embedded here.
         </p>
-        <a
-          href={game.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-xs font-bold tracking-[0.2em] uppercase text-foreground hover:bg-muted transition-colors"
-          style={MONT}
-        >
+        <a href={game.url} target="_blank" rel="noopener noreferrer" className="btn-solid mt-2">
           Open game
-          <ExternalLink className="w-4 h-4" />
+          <ExternalLink className="h-3.5 w-3.5" />
         </a>
         <Link
           to="/games"
-          className="text-xs font-bold tracking-widest uppercase text-foreground/60 hover:text-foreground transition-colors"
-          style={MONT}
+          className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
         >
-          Back to Games
+          Back to games
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground overflow-hidden">
-      <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 border-b border-border shrink-0">
+    <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+      <div className="flex h-14 shrink-0 items-center gap-4 border-b border-border px-4 sm:px-6">
         <Link
           to="/games"
-          className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-foreground/60 hover:text-foreground transition-colors duration-300"
-          style={MONT}
+          className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Back to Games</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">All games</span>
           <span className="sm:hidden">Back</span>
         </Link>
-        <h1 className="text-sm sm:text-base font-black tracking-wide truncate" style={MONT}>
-          {game.name}
-        </h1>
-        {!Builtin && (
+        <h1 className="mx-auto truncate font-display text-[15px] tracking-[-0.01em]">{game.name}</h1>
+        {!Builtin ? (
           <a
             href={gameEmbedUrl(game.slug)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open game in a new tab"
-            className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="h-4 w-4" />
           </a>
+        ) : (
+          <span className="w-4 shrink-0" />
         )}
       </div>
+
       {Builtin ? (
-        <div className="flex-1 w-full overflow-hidden">
+        <div className="w-full flex-1 overflow-hidden">
           <Builtin />
         </div>
       ) : (
-        <iframe
-          src={gameEmbedUrl(game.slug)}
-          title={game.name}
-          className="flex-1 w-full"
-        />
+        <iframe src={gameEmbedUrl(game.slug)} title={game.name} className="w-full flex-1" />
       )}
     </div>
   );

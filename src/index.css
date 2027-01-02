@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,93 +8,99 @@
 @layer base {
   :root {
 
-    --background: 0 0% 0%;
+    --background: 45 7% 4%;
 
-    --foreground: 0 0% 98%;
+    --foreground: 45 9% 92%;
 
-    --card: 0 0% 5%;
+    --card: 45 6% 6%;
 
-    --card-foreground: 0 0% 98%;
+    --card-foreground: 45 9% 92%;
 
-    --popover: 0 0% 6%;
+    --popover: 45 6% 7%;
 
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 45 9% 92%;
 
-    --primary: 0 0% 100%;
+    --primary: 45 9% 92%;
 
-    --primary-foreground: 0 0% 0%;
+    --primary-foreground: 45 7% 5%;
 
-    --secondary: 0 0% 9%;
+    --secondary: 45 5% 9%;
 
-    --secondary-foreground: 0 0% 96%;
+    --secondary-foreground: 45 9% 90%;
 
-    --muted: 0 0% 12%;
+    --muted: 45 5% 11%;
 
-    --muted-foreground: 0 0% 64%;
+    --muted-foreground: 45 5% 57%;
 
-    --accent: 0 0% 100%;
+    --accent: 45 9% 92%;
 
-    --accent-foreground: 0 0% 0%;
+    --accent-foreground: 45 7% 5%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 4 62% 48%;
 
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 17%;
+    --border: 45 6% 15%;
 
-    --input: 0 0% 16%;
+    --input: 45 6% 17%;
 
-    --ring: 0 0% 100%;
+    --ring: 4 66% 56%;
 
-    --radius: 0.25rem;
+    --brand: 4 68% 56%;
 
-    --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 4px;
 
-    --font-heading: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+
+    --font-display: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   }
 
   .dark {
 
-    --background: 0 0% 0%;
+    --background: 45 7% 4%;
 
-    --foreground: 0 0% 98%;
+    --foreground: 45 9% 92%;
 
-    --card: 0 0% 5%;
+    --card: 45 6% 6%;
 
-    --card-foreground: 0 0% 98%;
+    --card-foreground: 45 9% 92%;
 
-    --popover: 0 0% 6%;
+    --popover: 45 6% 7%;
 
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 45 9% 92%;
 
-    --primary: 0 0% 100%;
+    --primary: 45 9% 92%;
 
-    --primary-foreground: 0 0% 0%;
+    --primary-foreground: 45 7% 5%;
 
-    --secondary: 0 0% 9%;
+    --secondary: 45 5% 9%;
 
-    --secondary-foreground: 0 0% 96%;
+    --secondary-foreground: 45 9% 90%;
 
-    --muted: 0 0% 12%;
+    --muted: 45 5% 11%;
 
-    --muted-foreground: 0 0% 64%;
+    --muted-foreground: 45 5% 57%;
 
-    --accent: 0 0% 100%;
+    --accent: 45 9% 92%;
 
-    --accent-foreground: 0 0% 0%;
+    --accent-foreground: 45 7% 5%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 4 62% 48%;
 
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 17%;
+    --border: 45 6% 15%;
 
-    --input: 0 0% 16%;
+    --input: 45 6% 17%;
 
-    --ring: 0 0% 100%;
+    --ring: 4 66% 56%;
+
+    --brand: 4 68% 56%;
 
   }
 }
@@ -126,50 +134,116 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.025em;
 }
 
-/* Shared voice for the whole site. Big, tight, uppercase statements over a small
-   uppercase eyebrow, separated by hairlines: one look that every page inherits. */
+/* ------------------------------------------------------------------
+   Three voices, used everywhere: a serif for statements, a grotesque
+   for prose, a mono for metadata and controls. Nothing else.
+   ------------------------------------------------------------------ */
 .display {
   font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
 }
 
 .eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
 
-.pill {
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+/* One control shape across the product: compact, square-cornered, mono label.
+   Kept under the name .pill because existing pages already use it. */
+.pill,
+.btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--foreground) / 0.24);
-  padding: 10px 20px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  gap: 6px;
+  height: 34px;
+  border-radius: 2px;
+  border: 1px solid hsl(var(--foreground) / 0.16);
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: hsl(var(--foreground));
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.pill:hover {
-  background: hsl(var(--foreground));
-  border-color: hsl(var(--foreground));
-  color: hsl(var(--background));
+.pill:hover,
+.btn-outline:hover {
+  background: hsl(var(--foreground) / 0.06);
+  border-color: hsl(var(--foreground) / 0.4);
 }
+
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 2px;
+  background: hsl(var(--foreground));
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--background));
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.btn-solid:hover { opacity: 0.84; }
+
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-link:hover { color: hsl(var(--foreground)); }
+
+.nav-link-active {
+  color: hsl(var(--foreground));
+  border-bottom-color: hsl(var(--foreground) / 0.5);
+}
+
+.text-link {
+  color: hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--foreground) / 0.28);
+  padding-bottom: 1px;
+  transition: border-color 0.15s ease;
+}
+
+.text-link:hover { border-bottom-color: hsl(var(--foreground)); }
 
 .hairline {
   height: 1px;
   width: 100%;
-  background: hsl(var(--foreground) / 0.14);
+  background: hsl(var(--border));
 }
 
 .link-underline {
@@ -177,12 +251,14 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid hsl(var(--foreground) / 0.35);
-  padding-bottom: 3px;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.3);
+  padding-bottom: 2px;
   transition: border-color 0.2s ease;
 }
 
 .link-underline:hover { border-color: hsl(var(--foreground)); }
+
+::selection { background: hsl(var(--foreground) / 0.16); }
 
 /* Content protection: no text selection, no image dragging */
 body {
@@ -201,36 +277,6 @@ input, textarea {
 img { -webkit-user-drag: none; }
 
 
-
-@keyframes floatA {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-18px) rotate(2deg); }
-}
-
-@keyframes floatB {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-12px) rotate(-2deg); }
-}
-
-@keyframes floatC {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-22px) rotate(3deg); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes gradient-x {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.animate-gradient-x {
-  animation: gradient-x 6s ease infinite;
-  background-size: 200% auto;
-}
 
 @keyframes quantumWizBoxInkSpread {
   0% { transform: translate(-50%, -50%) scale(0.2); }
@@ -472,50 +518,51 @@ img { -webkit-user-drag: none; }
 }
 
 /* ============================================================
-   Light mode, neon accents, marquee
+   Light mode and the six source accents
    ============================================================ */
 
 /* Dark stays the default (declared in :root above). Light mode is one class on <html> that
    swaps every token, so each page flips without knowing it exists. */
 .light {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 4%;
+  --background: 45 24% 97%;
+  --foreground: 45 12% 8%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 4%;
+  --card-foreground: 45 12% 8%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 4%;
-  --primary: 0 0% 4%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 8%;
-  --muted: 0 0% 93%;
-  --muted-foreground: 0 0% 34%;
-  --accent: 0 0% 4%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 72% 45%;
+  --popover-foreground: 45 12% 8%;
+  --primary: 45 12% 8%;
+  --primary-foreground: 45 24% 97%;
+  --secondary: 45 18% 93%;
+  --secondary-foreground: 45 12% 12%;
+  --muted: 45 16% 91%;
+  --muted-foreground: 45 6% 38%;
+  --accent: 45 12% 8%;
+  --accent-foreground: 45 24% 97%;
+  --destructive: 4 66% 44%;
   --destructive-foreground: 0 0% 100%;
-  --border: 0 0% 82%;
-  --input: 0 0% 88%;
-  --ring: 0 0% 4%;
+  --border: 45 10% 84%;
+  --input: 45 12% 88%;
+  --ring: 4 66% 44%;
+  --brand: 4 68% 44%;
   color-scheme: light;
 }
 
 :root {
-  --neon-lime: #b6f000;
-  --neon-cyan: #22d3ee;
-  --neon-magenta: #ff2d92;
-  --neon-orange: #ff7a18;
-  --neon-violet: #a259ff;
-  --neon-blue: #3b82f6;
+  --neon-lime: #a3b565;
+  --neon-cyan: #6fa8b8;
+  --neon-magenta: #c0748f;
+  --neon-orange: #c58a5c;
+  --neon-violet: #9a86c4;
+  --neon-blue: #6e8fc4;
 }
 
 .light {
-  --neon-lime: #5c8a00;
-  --neon-cyan: #0b8ba6;
-  --neon-magenta: #d1006e;
-  --neon-orange: #c24a00;
-  --neon-violet: #6d28d9;
-  --neon-blue: #1d4ed8;
+  --neon-lime: #5e7333;
+  --neon-cyan: #33636e;
+  --neon-magenta: #8a3a55;
+  --neon-orange: #8a5a2e;
+  --neon-violet: #5b4a85;
+  --neon-blue: #35548a;
 }
 
 /* A border in one of the six accents. The variable is what .neon-1 .. .neon-6 set. */
@@ -558,23 +605,3 @@ img { -webkit-user-drag: none; }
 .bgneon-4 { background-color: var(--neon-orange); }
 .bgneon-5 { background-color: var(--neon-violet); }
 .bgneon-6 { background-color: var(--neon-blue); }
-
-@keyframes marqueeX {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-.marquee {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: marqueeX var(--marquee-duration, 46s) linear infinite;
-}
-
-.marquee-rev { animation-direction: reverse; }
-
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee { animation: none !important; }
-}

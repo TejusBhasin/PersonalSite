@@ -6,7 +6,7 @@ import { base44 } from "@/api/base44Client";
 // a server-side fetch through the app itself (fixes networks that block
 // the image hosts), and finally a styled placeholder that always shows.
 
-const MONT = { fontFamily: "'Montserrat', system-ui, sans-serif" };
+const MONT = { fontFamily: "var(--font-display)" };
 
 const ghOg = (url) => {
   const m = (url || "").match(/github\.com\/([\w.-]+)\/([\w.-]+)/);

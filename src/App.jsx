@@ -13,7 +13,7 @@ import Home from './pages/Home';
 import Layout from './components/Layout';
 import VisitTracker from './components/VisitTracker';
 import ContentGuard from './components/ContentGuard';
-import BobaSticker from './components/BobaSticker';
+import BlueprintHud from './components/BlueprintHud';
 
 // Only the landing page ships in the opening download. Each other page is its own chunk,
 // fetched the first time it is opened, so three.js, Monaco, the music engine and the video
@@ -46,7 +46,6 @@ const ScadFavorites = lazy(() => import('./pages/scadman/ScadFavorites'));
 const ScadSettings = lazy(() => import('./pages/scadman/ScadSettings'));
 const AvgeekSite = lazy(() => import('./pages/avgeek/AvgeekSite'));
 const Rss = lazy(() => import('./pages/Rss'));
-const AndGames = lazy(() => import('./pages/AndGames'));
 const PicoIt = lazy(() => import('./pages/picoit/PicoIt'));
 // Add page imports here
 
@@ -79,7 +78,7 @@ const AuthenticatedApp = () => {
   return (
     <>
     <ContentGuard />
-    <BobaSticker />
+    <BlueprintHud />
     <VisitTracker>
     <Suspense fallback={<RouteFallback />}>
     <Routes>
@@ -103,7 +102,6 @@ const AuthenticatedApp = () => {
       <Route path="/games/:slug" element={<PlayGame />} />
       <Route path="/avgeek" element={<AvgeekSite />} />
       <Route path="/rss" element={<Rss />} />
-      <Route path="/andgames" element={<AndGames />} />
       <Route path="/picoit" element={<PicoIt />} />
       <Route path="/scadman" element={<ScadLanding />} />
       <Route path="/scadman/login" element={<ScadSignIn />} />

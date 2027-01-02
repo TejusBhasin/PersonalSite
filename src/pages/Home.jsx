@@ -94,6 +94,22 @@ function SkipToProjects() {
 function HeroSection({ texts }) {
   const photo = useRef(null);
   const name = useRef(null);
+  const tilt = useRef(null);
+
+  // The portrait leans toward the pointer. Written to the node, so moving the mouse never
+  // re-renders the page.
+  const onTilt = (event) => {
+    const frame = tilt.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
+    const dx = (event.clientX - rect.left - rect.width / 2) / rect.width;
+    const dy = (event.clientY - rect.top - rect.height / 2) / rect.height;
+    frame.style.transform = `perspective(800px) rotateY(${dx * 9}deg) rotateX(${-dy * 9}deg)`;
+  };
+
+  const resetTilt = () => {
+    if (tilt.current) tilt.current.style.transform = "";
+  };
 
   const pills = [
     { href: "https://www.linkedin.com/in/tejusbhasin/", label: "LinkedIn", icon: Linkedin, external: true },
@@ -124,7 +140,7 @@ function HeroSection({ texts }) {
   }, []);
 
   return (
-    <section className="relative overflow-hidden border-b border-border">
+    <section className="bp-grid relative overflow-hidden border-b border-border">
       <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.45fr_0.85fr] lg:gap-16">
         <div ref={name} className="will-change-transform">
           <p className="eyebrow">{texts.brand_status}</p>
@@ -158,15 +174,22 @@ function HeroSection({ texts }) {
         </div>
 
         <div className="w-full max-w-[330px] lg:justify-self-end">
-          <div ref={photo} className="neon neon-3 neon-hover overflow-hidden will-change-transform">
-            <img
-              src="/portrait.jpg"
-              alt="Tejus Bhasin"
-              width="640"
-              height="800"
-              fetchPriority="high"
-              className="aspect-[4/5] w-full object-cover"
-            />
+          <div ref={photo} className="will-change-transform">
+            <div
+              ref={tilt}
+              onPointerMove={onTilt}
+              onPointerLeave={resetTilt}
+              className="neon neon-3 neon-hover overflow-hidden transition-transform duration-200 ease-out"
+            >
+              <img
+                src="/portrait.jpg"
+                alt="Tejus Bhasin"
+                width="640"
+                height="800"
+                fetchPriority="high"
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -250,7 +273,7 @@ function AchievementsSection({ texts, placards, awards }) {
   ];
 
   return (
-    <section className="border-t border-border bg-secondary/40">
+    <section className="bp-grid border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
         <SectionHead title={texts.achievements_heading} action={<SkipToProjects />} />
 

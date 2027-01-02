@@ -26,7 +26,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="border-t border-border bg-background px-5 py-14 sm:px-6">
+    <footer className="bp-grid border-t border-border bg-background px-5 py-14 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <div>

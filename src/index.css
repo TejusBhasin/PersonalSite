@@ -6,43 +6,43 @@
 @layer base {
   :root {
 
-    --background: 0 0% 0%;
+    --background: 214 55% 9%;
 
-    --foreground: 0 0% 98%;
+    --foreground: 198 32% 96%;
 
-    --card: 0 0% 5%;
+    --card: 214 45% 12%;
 
-    --card-foreground: 0 0% 98%;
+    --card-foreground: 198 32% 96%;
 
-    --popover: 0 0% 6%;
+    --popover: 214 50% 11%;
 
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 198 32% 96%;
 
-    --primary: 0 0% 100%;
+    --primary: 190 85% 70%;
 
-    --primary-foreground: 0 0% 0%;
+    --primary-foreground: 214 58% 9%;
 
-    --secondary: 0 0% 9%;
+    --secondary: 214 34% 16%;
 
-    --secondary-foreground: 0 0% 96%;
+    --secondary-foreground: 198 32% 96%;
 
-    --muted: 0 0% 12%;
+    --muted: 214 30% 18%;
 
-    --muted-foreground: 0 0% 64%;
+    --muted-foreground: 202 22% 72%;
 
-    --accent: 0 0% 100%;
+    --accent: 190 85% 70%;
 
-    --accent-foreground: 0 0% 0%;
+    --accent-foreground: 214 58% 9%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 58%;
 
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 17%;
+    --border: 205 38% 26%;
 
-    --input: 0 0% 16%;
+    --input: 205 36% 22%;
 
-    --ring: 0 0% 100%;
+    --ring: 190 85% 70%;
 
     --radius: 0.25rem;
 
@@ -56,43 +56,43 @@
 
   .dark {
 
-    --background: 0 0% 0%;
+    --background: 214 55% 9%;
 
-    --foreground: 0 0% 98%;
+    --foreground: 198 32% 96%;
 
-    --card: 0 0% 5%;
+    --card: 214 45% 12%;
 
-    --card-foreground: 0 0% 98%;
+    --card-foreground: 198 32% 96%;
 
-    --popover: 0 0% 6%;
+    --popover: 214 50% 11%;
 
-    --popover-foreground: 0 0% 98%;
+    --popover-foreground: 198 32% 96%;
 
-    --primary: 0 0% 100%;
+    --primary: 190 85% 70%;
 
-    --primary-foreground: 0 0% 0%;
+    --primary-foreground: 214 58% 9%;
 
-    --secondary: 0 0% 9%;
+    --secondary: 214 34% 16%;
 
-    --secondary-foreground: 0 0% 96%;
+    --secondary-foreground: 198 32% 96%;
 
-    --muted: 0 0% 12%;
+    --muted: 214 30% 18%;
 
-    --muted-foreground: 0 0% 64%;
+    --muted-foreground: 202 22% 72%;
 
-    --accent: 0 0% 100%;
+    --accent: 190 85% 70%;
 
-    --accent-foreground: 0 0% 0%;
+    --accent-foreground: 214 58% 9%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 58%;
 
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 17%;
+    --border: 205 38% 26%;
 
-    --input: 0 0% 16%;
+    --input: 205 36% 22%;
 
-    --ring: 0 0% 100%;
+    --ring: 190 85% 70%;
 
   }
 }
@@ -136,12 +136,14 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 0.9;
 }
 
+/* Blueprint patch: every small label is set like a drafting annotation. */
 .eyebrow {
-  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--primary) / 0.9);
 }
 
 .pill {
@@ -161,15 +163,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .pill:hover {
-  background: hsl(var(--foreground));
-  border-color: hsl(var(--foreground));
-  color: hsl(var(--background));
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
+/* Blueprint patch: dividers are dashed like a drafting rule. */
 .hairline {
   height: 1px;
   width: 100%;
-  background: hsl(var(--foreground) / 0.14);
+  background: repeating-linear-gradient(
+    90deg,
+    hsl(var(--foreground) / 0.22) 0 6px,
+    transparent 6px 12px
+  );
 }
 
 .link-underline {
@@ -546,12 +553,12 @@ img { -webkit-user-drag: none; }
 }
 
 :root {
-  --neon-lime: #b6f000;
-  --neon-cyan: #22d3ee;
-  --neon-magenta: #ff2d92;
-  --neon-orange: #ff7a18;
-  --neon-violet: #a259ff;
-  --neon-blue: #3b82f6;
+  --neon-lime: #9fe0c0;
+  --neon-cyan: #7fd6f0;
+  --neon-magenta: #b9a6f0;
+  --neon-orange: #f0c98a;
+  --neon-violet: #a8bdf0;
+  --neon-blue: #8ec8ff;
 }
 
 .light {
@@ -625,146 +632,88 @@ img { -webkit-user-drag: none; }
 }
 
 /* ============================================================
-   Theme skins — picked from the header. Each one replaces every
-   token, so no page needs to know these exist.
+   Blueprint patches — the drafting-paper details that the dark
+   navy theme borrows: a ruled grid behind a few sections, and the
+   pointer HUD that measures the page.
    ============================================================ */
 
-/* --- Boba: warm paper, berry ink, a doodle in the corner ------ */
-.boba {
-  --background: 36 43% 97%;
-  --foreground: 22 24% 14%;
-  --card: 34 48% 94%;
-  --card-foreground: 22 24% 14%;
-  --popover: 36 43% 98%;
-  --popover-foreground: 22 24% 14%;
-  --primary: 340 39% 42%;
-  --primary-foreground: 36 43% 97%;
-  --secondary: 33 38% 91%;
-  --secondary-foreground: 22 24% 18%;
-  --muted: 33 32% 89%;
-  --muted-foreground: 22 14% 38%;
-  --accent: 340 39% 42%;
-  --accent-foreground: 36 43% 97%;
-  --destructive: 0 62% 45%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 28 24% 82%;
-  --input: 28 24% 87%;
-  --ring: 340 39% 42%;
-  color-scheme: light;
-
-  --neon-lime: #7d8f4e;
-  --neon-cyan: #3f7c74;
-  --neon-magenta: #a04e6c;
-  --neon-orange: #c0764a;
-  --neon-violet: #7a5a86;
-  --neon-blue: #4a6b96;
+/* Add to a section to lay drafting paper under it. */
+.bp-grid {
+  background-image:
+    linear-gradient(rgba(140, 200, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 200, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(140, 200, 240, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 200, 240, 0.025) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
 }
 
-.boba .pill {
-  border-color: hsl(var(--foreground) / 0.22);
+.light .bp-grid {
+  background-image:
+    linear-gradient(rgba(12, 40, 70, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(12, 40, 70, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(12, 40, 70, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(12, 40, 70, 0.03) 1px, transparent 1px);
 }
 
-.boba .pill:hover {
-  background: hsl(var(--primary));
-  border-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-}
-
-.boba-sticker {
+/* The pointer readout: where the cursor is, in pixels. */
+.bp-hud {
   position: fixed;
-  left: 16px;
-  bottom: 14px;
-  z-index: 40;
+  right: 14px;
+  bottom: 12px;
+  z-index: 45;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  transform: rotate(-6deg);
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid hsl(var(--border) / 0.8);
+  background: hsl(var(--background) / 0.7);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground) / 0.5);
   pointer-events: none;
 }
 
-.boba-sticker img {
-  width: 84px;
-  height: 84px;
-  border-radius: 14px;
-  border: 2px solid hsl(0 0% 100%);
-  box-shadow: 0 12px 24px -14px rgba(43, 33, 27, 0.55);
-  animation: bobaBob 4.5s ease-in-out infinite;
+/* A crosshair dropped wherever the page is clicked. */
+.bp-mark {
+  position: fixed;
+  z-index: 44;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  border: 1px solid hsl(var(--primary) / 0.8);
+  border-radius: 999px;
+  animation: bpMark 0.9s ease-out forwards;
 }
 
-.boba-sticker span {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  color: hsl(var(--primary));
+.bp-mark::before,
+.bp-mark::after {
+  content: "";
+  position: absolute;
+  background: hsl(var(--primary) / 0.8);
 }
 
-@keyframes bobaBob {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-4px) rotate(1.5deg); }
+.bp-mark::before {
+  left: 50%;
+  top: -5px;
+  width: 1px;
+  height: 34px;
+}
+
+.bp-mark::after {
+  top: 50%;
+  left: -5px;
+  height: 1px;
+  width: 34px;
+}
+
+@keyframes bpMark {
+  from { opacity: 0.9; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.7); }
 }
 
 @media (max-width: 640px) {
-  .boba-sticker { left: 10px; bottom: 10px; }
-  .boba-sticker img { width: 62px; height: 62px; border-radius: 11px; }
-}
-
-/* --- Blueprint: drafting paper, cyan ink, ruled grid ---------- */
-.blueprint {
-  --background: 211 63% 13%;
-  --foreground: 198 46% 95%;
-  --card: 211 52% 16%;
-  --card-foreground: 198 46% 95%;
-  --popover: 211 55% 15%;
-  --popover-foreground: 198 46% 95%;
-  --primary: 190 82% 72%;
-  --primary-foreground: 211 63% 12%;
-  --secondary: 211 45% 20%;
-  --secondary-foreground: 198 46% 95%;
-  --muted: 211 42% 22%;
-  --muted-foreground: 200 28% 74%;
-  --accent: 190 82% 72%;
-  --accent-foreground: 211 63% 12%;
-  --destructive: 0 62% 55%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 203 46% 33%;
-  --input: 203 44% 27%;
-  --ring: 190 82% 72%;
-  color-scheme: dark;
-
-  --neon-lime: #9fd8a8;
-  --neon-cyan: #7fd6f0;
-  --neon-magenta: #d5b3f0;
-  --neon-orange: #f0c98a;
-  --neon-violet: #a8bdf0;
-  --neon-blue: #8ec8ff;
-
-  --font-heading: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --font-display: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-}
-
-/* The grid sits over the page, under the sticky header, and never catches a click. */
-html.blueprint::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(150, 214, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 214, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(rgba(150, 214, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 214, 255, 0.03) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-}
-
-.blueprint .display,
-.blueprint h1,
-.blueprint h2,
-.blueprint h3 {
-  letter-spacing: -0.01em;
-}
-
-.blueprint .hairline {
-  background: repeating-linear-gradient(90deg, hsl(var(--foreground) / 0.28) 0 6px, transparent 6px 12px);
+  .bp-hud { display: none; }
 }

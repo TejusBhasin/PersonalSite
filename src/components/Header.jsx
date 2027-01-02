@@ -4,7 +4,6 @@ import { Menu, X } from "lucide-react";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import useSiteTexts from "@/hooks/useSiteTexts";
 import ThemeToggle from "@/components/ThemeToggle";
-import ThemePicker from "@/components/ThemePicker";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -60,7 +59,6 @@ export default function Header() {
             </a>
           ))}
           <ThemeToggle className="!h-9 !w-9" />
-          <ThemePicker />
           <a href="mailto:tejusbhasin17@gmail.com" className="pill !px-5 !py-2 !text-[10.5px]">
             Contact
           </a>
@@ -82,7 +80,6 @@ export default function Header() {
               <span className="eyebrow">Menu</span>
               <div className="flex items-center gap-2">
                 <ThemeToggle className="!h-9 !w-9" />
-                <ThemePicker />
                 <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
                   <X className="h-5 w-5" />
                 </button>

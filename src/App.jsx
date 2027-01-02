@@ -13,6 +13,7 @@ import Home from './pages/Home';
 import Layout from './components/Layout';
 import VisitTracker from './components/VisitTracker';
 import ContentGuard from './components/ContentGuard';
+import BobaSticker from './components/BobaSticker';
 
 // Only the landing page ships in the opening download. Each other page is its own chunk,
 // fetched the first time it is opened, so three.js, Monaco, the music engine and the video
@@ -78,6 +79,7 @@ const AuthenticatedApp = () => {
   return (
     <>
     <ContentGuard />
+    <BobaSticker />
     <VisitTracker>
     <Suspense fallback={<RouteFallback />}>
     <Routes>

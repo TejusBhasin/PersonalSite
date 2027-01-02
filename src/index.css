@@ -184,6 +184,51 @@ h1, h2, h3, h4, h5, h6 {
 
 .link-underline:hover { border-color: hsl(var(--foreground)); }
 
+/* Small, square, uppercase actions. Two weights only: solid for the primary way in,
+   outline for everything beside it. */
+.btn-outline,
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 2px;
+  padding: 0 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-outline {
+  border: 1px solid hsl(var(--foreground) / 0.16);
+  color: hsl(var(--foreground));
+}
+
+.btn-outline:hover {
+  background: hsl(var(--foreground) / 0.06);
+  border-color: hsl(var(--foreground) / 0.4);
+}
+
+.btn-solid {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+
+.btn-solid:hover { opacity: 0.84; }
+
+.text-link {
+  color: hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--foreground) / 0.28);
+  padding-bottom: 1px;
+  transition: border-color 0.15s ease;
+}
+
+.text-link:hover { border-bottom-color: hsl(var(--foreground)); }
+
 /* Content protection: no text selection, no image dragging */
 body {
   -webkit-user-select: none;
